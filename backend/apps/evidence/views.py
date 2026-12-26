@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import exceptions, parsers, serializers, status
@@ -100,8 +101,11 @@ class EvidenceViewSet(OrgScopedViewSet):
         return qs.prefetch_related("fields", "reviews")
 
     def scope_queryset(self, qs):
+        # Jurisdiction users see evidence in their subtree, plus their own uploads not yet linked to a site.
         scope = self.membership.scope_site
-        return qs.filter(site__path__startswith=scope.path) if scope else qs
+        if not scope:
+            return qs
+        return qs.filter(Q(site__path__startswith=scope.path) | Q(site__isnull=True, created_by=self.request.user))
 
     @transaction.atomic
     def create(self, request, *args, **kwargs):

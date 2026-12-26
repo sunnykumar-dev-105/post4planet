@@ -1,0 +1,109 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Post4Planet design tokens: organic, calm, institutional. Forest and deep greens on natural neutrals. */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy-50: #eef3fa;
+  --color-navy-100: #d9e3f2;
+  --color-navy-200: #b4c7e4;
+  --color-navy-300: #86a3d0;
+  --color-navy-400: #5b7fb8;
+  --color-navy-500: #3c609c;
+  --color-navy-600: #2b4a80;
+  --color-navy-700: #203a66;
+  --color-navy-800: #14284a;
+  --color-navy-900: #0d1c36;
+  --color-navy-950: #08122a;
+
+  --color-mist-50: #f9fafc;
+  --color-mist-100: #f3f5f9;
+  --color-mist-200: #e6eaf1;
+  --color-mist-300: #d2d9e4;
+  --color-mist-400: #aab4c4;
+  --color-mist-500: #7d889b;
+  --color-mist-600: #5d6779;
+  --color-mist-700: #454d5c;
+  --color-mist-800: #2e3440;
+  --color-mist-900: #1b1f27;
+
+  --color-amberleaf: #b7791f;
+  --color-copper: #b5652b;
+  --color-copper-light: #e0a477;
+  --color-clay: #b4483c;
+  --color-river: #2f6f8f;
+
+  --radius-card: 0.75rem;
+  --shadow-soft: 0 1px 2px rgb(13 28 54 / 0.06), 0 8px 24px -12px rgb(13 28 54 / 0.22);
+}
+
+:root {
+  --bg: var(--color-mist-100);
+  --surface: #ffffff;
+  --surface-2: var(--color-mist-50);
+  --line: var(--color-mist-200);
+  --ink: #111827;
+  --muted: #5a6475;
+  --brand: var(--color-navy-800);
+  --brand-ink: #ffffff;
+  --accent: var(--color-copper);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1220;
+  --surface: #0e1726;
+  --surface-2: #121d30;
+  --line: #1f2c42;
+  --ink: #e6ebf3;
+  --muted: #95a1b5;
+  --brand: #7ea3dc;
+  --brand-ink: #08122a;
+  --accent: var(--color-copper-light);
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; font-weight: 700; }
+
+:focus-visible { outline: 2.5px solid var(--color-copper); outline-offset: 2px; border-radius: 6px; }
+
+.surface { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.surface-2 { background: var(--surface-2); }
+.text-muted { color: var(--muted); }
+.border-line { border-color: var(--line); }
+.bg-app { background: var(--bg); }
+.bg-surface { background: var(--surface); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 0%, var(--surface-2) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+.prose-calm h2 { font-size: 1.15rem; margin: 1rem 0 0.4rem; font-weight: 600; }
+.prose-calm p { margin: 0.4rem 0; line-height: 1.65; }
+.prose-calm ul { list-style: disc; padding-left: 1.2rem; margin: 0.4rem 0; }
+.prose-calm strong { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+.scrollbar-thin { scrollbar-width: thin; }

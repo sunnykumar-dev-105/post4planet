@@ -169,3 +169,16 @@ def test_site_link_must_be_same_org(campus, institution):
     foreign = Site.objects.create(organization=other["org"], parent=other["root"], kind="head_office", name="F", code="F1")
     r = upload(campus["sustainability_officer"], bill_png(["x"]), kind="document", site=foreign.id)
     assert r.status_code == 400
+
+
+def test_scoped_user_sees_own_unassigned_upload(campus):
+    from apps.accounts.models import Membership
+
+    fm = campus["facility_manager"]
+    m = Membership.objects.get(user=fm.user)
+    m.scope_site = Site.objects.create(organization=campus["org"], parent=campus["root"], kind="head_office", name="Scope", code="SCOPE")
+    m.save()
+    ev = upload(fm, bill_png(["scoped upload"]), kind="document").json()
+    assert fm.get(f"/api/evidence/{ev['id']}/").status_code == 200
+    other = upload(campus["sustainability_officer"], bill_png(["someone else"]), kind="document").json()
+    assert fm.get(f"/api/evidence/{other['id']}/").status_code == 404
