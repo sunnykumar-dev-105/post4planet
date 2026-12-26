@@ -1,0 +1,29 @@
+{
+  "scenario_id": "synthetic-division-01",
+  "disclaimer": "All office records, prices, service floors and project projections in this file are fictional. They are not official India Post data, service standards, or recommendations.",
+  "budget_inr": 600000,
+  "staff_hours": 130,
+  "horizon_years": 8,
+  "discount_rate": 0.08,
+  "service_rule": "For each service, maintain the higher of the starting level and the stated floor in both scenarios. Service effects are illustrative, and assume non-overlapping interventions except mutually exclusive groups.",
+  "sites": [
+    {"id":"R1","type":"Rural branch","electricity_inr_per_kwh":8,"diesel_inr_per_litre":90,"baseline":{"available_hours":18,"on_time_pct":94,"accessible":1},"floor":{"available_hours":24,"on_time_pct":94,"accessible":1}},
+    {"id":"R2","type":"Rural branch","electricity_inr_per_kwh":8,"diesel_inr_per_litre":90,"baseline":{"available_hours":24,"on_time_pct":95,"accessible":0},"floor":{"available_hours":24,"on_time_pct":95,"accessible":1}},
+    {"id":"U1","type":"Urban head","electricity_inr_per_kwh":10,"diesel_inr_per_litre":90,"baseline":{"available_hours":42,"on_time_pct":96,"accessible":1},"floor":{"available_hours":42,"on_time_pct":95,"accessible":1}},
+    {"id":"U2","type":"Urban sub","electricity_inr_per_kwh":9,"diesel_inr_per_litre":90,"baseline":{"available_hours":36,"on_time_pct":95,"accessible":1},"floor":{"available_hours":36,"on_time_pct":95,"accessible":1}},
+    {"id":"H1","type":"Sorting hub","electricity_inr_per_kwh":10,"diesel_inr_per_litre":90,"baseline":{"available_hours":48,"on_time_pct":97,"accessible":1},"floor":{"available_hours":48,"on_time_pct":95,"accessible":1}}
+  ],
+  "actions": [
+    {"id":"R1A","site":"R1","name":"Repair backup and power supply","group":"r1-power","cost":85000,"staff":20,"kwh":0,"litres":100,"om":3000,"down":0.75,"service":{"available_hours":6}},
+    {"id":"R1B","site":"R1","name":"Solar and backup including storage","group":"r1-power","cost":220000,"staff":38,"kwh":6500,"litres":110,"om":8500,"down":0.65,"service":{"available_hours":7}},
+    {"id":"R2A","site":"R2","name":"Accessible approach and counter retrofit","group":"r2-access","cost":100000,"staff":24,"kwh":0,"litres":0,"om":1500,"down":1,"service":{"accessible":1}},
+    {"id":"R2B","site":"R2","name":"Alternative permanent accessible entrance","group":"r2-access","cost":155000,"staff":34,"kwh":0,"litres":0,"om":800,"down":1,"service":{"accessible":1}},
+    {"id":"U1A","site":"U1","name":"Upgrade lighting","group":"u1-lights","cost":140000,"staff":35,"kwh":8500,"litres":0,"om":6000,"down":0.70,"service":{}},
+    {"id":"U1B","site":"U1","name":"Repair controls and target high-use lamps","group":"u1-lights","cost":60000,"staff":18,"kwh":4400,"litres":0,"om":2500,"down":0.90,"service":{}},
+    {"id":"U2A","site":"U2","name":"Scheduled preventive maintenance","group":"u2","cost":50000,"staff":16,"kwh":3600,"litres":0,"om":3000,"down":0.90,"service":{}},
+    {"id":"U2B","site":"U2","name":"Reduce counter opening hours","group":"u2","cost":0,"staff":6,"kwh":4200,"litres":0,"om":0,"down":0.90,"service":{"available_hours":-6}},
+    {"id":"H1A","site":"H1","name":"Improve load and dispatch planning","group":"hub-routes","cost":200000,"staff":35,"kwh":0,"litres":1650,"om":18000,"down":0.50,"service":{}},
+    {"id":"H1B","site":"H1","name":"Consolidate dispatches including essential trips","group":"hub-routes","cost":25000,"staff":10,"kwh":0,"litres":1250,"om":4000,"down":0.80,"service":{"on_time_pct":-5}},
+    {"id":"H1C","site":"H1","name":"Target avoidable idling and empty runs","group":"hub-routes","cost":75000,"staff":22,"kwh":0,"litres":700,"om":5000,"down":0.85,"service":{}}
+  ]
+}

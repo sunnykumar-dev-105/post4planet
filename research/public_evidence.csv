@@ -1,0 +1,16 @@
+source_id,date,scope,metric,value,unit,url
+S3,2025-03-12,All operational post offices,Total offices,164987,count,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2110687
+S3,2025-03-12,All operational post offices,Rural offices,149164,count,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2110687
+S3,2025-03-12,All operational post offices,Urban offices,15823,count,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2110687
+S4,2026-11-25,Estates Management Scheme FY2026-27 through FY2030-31,Approved headline outlay,1491,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,New construction,280,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Reconstruction,108,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Renovation and branding,318,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Rented post office upgrades,37.5,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Heritage preservation,180,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Colony renovation,357.5,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Allied and inclusive activities,100,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S4,2026-11-25,Same scheme,Integrated technology centre,100,INR crore,https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199
+S5,FY2021-22,Departmental post offices only,Total offices,25123,count,https://www.indiapost.gov.in/VAS/DOP_PDFFiles/AnnualReportEng2021_22.pdf#page=80
+S5,FY2021-22,Departmental post offices only,Department-owned buildings,4521,count,https://www.indiapost.gov.in/VAS/DOP_PDFFiles/AnnualReportEng2021_22.pdf#page=80
+S5,FY2021-22,Departmental post offices only,Rented buildings,19541,count,https://www.indiapost.gov.in/VAS/DOP_PDFFiles/AnnualReportEng2021_22.pdf#page=80

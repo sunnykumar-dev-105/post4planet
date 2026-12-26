@@ -1,0 +1,6 @@
+method,projects,cost_inr,staff_hours,base_net_annual_inr,downside_net_annual_inr,base_npv_inr,downside_npv_inr,kwh_year,litres_year,service_gaps,status
+payback_only,H1B R1B U1B U2B,305000,72,241200.00,188855.00,1081089.31,780281.50,15100,1360,R2:accessible; U2:available_hours; H1:on_time_pct,SERVICE FAIL
+npv_only,H1B R1B U1A U2B,385000,89,278700.00,205255.00,1216588.27,794526.38,19200,1360,R2:accessible; U2:available_hours; H1:on_time_pct,SERVICE FAIL
+service_first_payback,H1C R1A R2A U1B U2A,370000,100,133400.00,114060.00,396601.64,285461.64,8000,800,,SERVICE PASS
+service_constrained_npv,H1A R1A R2A U1A U2A,575000,130,243400.00,138160.00,823731.92,218955.64,12100,1750,,SERVICE PASS
+service_constrained_downside,H1C R1B R2A U1B U2A,505000,118,180800.00,142045.00,533992.32,311281.33,14500,810,,SERVICE PASS

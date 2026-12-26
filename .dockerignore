@@ -1,0 +1,13 @@
+.git
+.venv
+**/node_modules
+web/dist
+web/test-results
+web/playwright-report
+web/screens
+backend/db.sqlite3
+backend/private_storage
+backend/staticfiles
+**/__pycache__
+.env
+mobile

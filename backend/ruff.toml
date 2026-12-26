@@ -1,0 +1,12 @@
+line-length = 160
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+select = ["E", "F", "W", "B", "S", "UP"]
+# E501: long data literals; B008: Decimal defaults are immutable; B905: lengths validated before zip; S607: git from PATH.
+ignore = ["S101", "S311", "B904", "E731", "UP017", "E501", "B008", "B905", "S607", "UP035"]
+
+[lint.per-file-ignores]
+"apps/assistant/views.py" = ["S310"]  # Provider URL comes only from server configuration.
+"tests/*" = ["S105", "S106"]
