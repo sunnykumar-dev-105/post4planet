@@ -182,10 +182,21 @@ class EvidenceViewSet(OrgScopedViewSet):
         ev = self.get_object()
         if ev.status in ("confirmed", "verified", "duplicate"):
             raise exceptions.ValidationError({"detail": "Only unconfirmed evidence can be re-read."})
+        rotate = str(request.data.get("rotate", 0) or 0)
+        if rotate not in {"0", "90", "180", "270"}:
+            raise exceptions.ValidationError({"rotate": "Rotate by 0, 90, 180 or 270 degrees."})
+        crop = request.data.get("crop") or None
+        if crop is not None:
+            try:
+                crop = [float(v) for v in crop]
+            except (TypeError, ValueError):
+                crop = []
+            if len(crop) != 4 or not all(0 <= v <= 1 for v in crop) or crop[2] <= crop[0] or crop[3] <= crop[1]:
+                raise exceptions.ValidationError({"crop": "Give a crop as [left, top, right, bottom] fractions between 0 and 1."})
         family = pipeline.detect_type(ev.original_name, ev.file.open("rb").read(16))
         ev.fields.all().delete()
-        apply_extraction(ev, pipeline.run_extraction(ev, family, crop=request.data.get("crop"), rotate=request.data.get("rotate", 0)))
-        record(request, "evidence.reextract", ev, {"crop": request.data.get("crop"), "rotate": request.data.get("rotate", 0)})
+        apply_extraction(ev, pipeline.run_extraction(ev, family, crop=crop, rotate=int(rotate)))
+        record(request, "evidence.reextract", ev, {"crop": crop, "rotate": int(rotate)})
         return Response(self.get_serializer(ev).data)
 
     @action(detail=True, methods=["post"])
