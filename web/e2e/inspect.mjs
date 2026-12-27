@@ -32,6 +32,25 @@ for (const [vp, size] of Object.entries(VIEWPORTS)) {
       await page.waitForTimeout(400);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 2) problems.push(`${vp} ${role} ${p} horizontal overflow ${overflow}px`);
+      // Dead controls: visible, enabled buttons with no click handler on themselves or an ancestor and not submitting a form;
+      // and controls with no accessible name.
+      const dead = await page.evaluate(() => {
+        const props = (el) => { const k = Object.keys(el).find((x) => x.startsWith("__reactProps")); return k ? el[k] : null; };
+        const out = [];
+        for (const b of document.querySelectorAll("button, [role=button], a")) {
+          const r = b.getBoundingClientRect();
+          if (!r.width || !r.height || b.closest("[aria-hidden=true]") || b.disabled) continue;
+          const label = (b.getAttribute("aria-label") || b.textContent || b.getAttribute("title") || "").trim();
+          if (!label) out.push(`unnamed ${b.tagName.toLowerCase()}`);
+          if (b.tagName === "A") { if (!b.getAttribute("href") || b.getAttribute("href") === "#") out.push(`link without destination: ${label.slice(0, 40)}`); continue; }
+          if (b.tagName === "BUTTON" && b.form && (b.type || "submit") === "submit") continue;
+          let el = b, handled = false;
+          while (el && el !== document.body) { const p = props(el); if (p && (p.onClick || p.onPointerDown || p.onMouseDown || p.onKeyDown)) { handled = true; break; } el = el.parentElement; }
+          if (!handled) out.push(`no handler: ${label.slice(0, 40)}`);
+        }
+        return out;
+      });
+      for (const d of new Set(dead)) problems.push(`${vp} ${role} ${p} ${d}`);
       const name = `${vp}-${role}-${p.replace(/\//g, "_") || "home"}.png`;
       await page.screenshot({ path: `${out}/${name}`, fullPage: vp !== "desktop" ? false : true });
     }

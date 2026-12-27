@@ -23,11 +23,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
+annotate_log() {
+  # Surface the end of the application log as a CI annotation (job logs need sign-in to read; annotations do not).
+  [ -n "${GITHUB_ACTIONS:-}" ] || return 0
+  docker logs "${NAME}-app" 2>&1 | grep -v '^\s*$' | tail -n 25 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' >"$WORK/annot" || true
+  echo "::error title=application log tail::$(cat "$WORK/annot")"
+}
+fail() {
+  echo "FAIL: $*" >&2
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=container integration::$*"
+  annotate_log
+  exit 1
+}
+trap 'fail "command failed (line $LINENO): $BASH_COMMAND"' ERR
 ok() { echo "ok - $*"; }
 json() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1], {}, {'d': d}))" "$1"; }
 
-docker build -t "${NAME}:ci" .
+docker build -t "${NAME}:ci" . || fail "docker build failed"
 docker network create "$NET" >/dev/null
 docker run -d --name "${NAME}-db" --network "$NET" -e POSTGRES_DB="$NAME" -e POSTGRES_USER="$NAME" -e POSTGRES_PASSWORD=ci \
   -v "${NAME}-pgdata:/var/lib/postgresql/data" postgres:17-alpine >/dev/null
