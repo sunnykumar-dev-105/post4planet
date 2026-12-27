@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post4Planet — BRSR-adapted sustainability and service protection for postal networks (SIH1754 extension)</title>
+<meta name="description" content="Post4Planet is research software for postal networks: evidence-traceable BRSR-adapted reporting, fair office comparisons and service-protecting investment planning from branch to circle. Extension of the SIH 2024 winning project for SIH1754.">
+<meta property="og:title" content="Post4Planet — sustainability decisions across a postal network">
+<meta property="og:description" content="Research extension of SIH1754 (SIH 2024). Open source, fictional sample network. Not India Post software and not yet a live application.">
+<meta property="og:image" content="/assets/screens/network-command-centre.webp">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="Post4Planet home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#c8743a"/><path d="M7 11h18v11H7z" fill="none" stroke="#0d1b2a" stroke-width="2.2"/><path d="M7 11l9 7 9-7" fill="none" stroke="#0d1b2a" stroke-width="2.2"/></svg>
+      Post4Planet <small>network research edition</small>
+    </a>
+    <nav class="ops" aria-label="Sections">
+      <a class="opt" href="/#origin">Origin</a>
+      <a class="opt" href="/#method">Method</a>
+      <a href="/#results">Results</a>
+      <a class="opt" href="/#system">System</a>
+      <a href="/#status">Status</a>
+      <a href="/app/">App</a>
+      <a href="/mobile/">Field app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <ul class="flags" aria-label="Release status">
+        <li>v0.2.0 research release</li>
+        <li class="amber">Not yet a hosted application</li>
+        <li class="teal">Fictional sample network</li>
+      </ul>
+      <h1>Sustainability reporting that still keeps the rural branch open.</h1>
+      <p class="lead">Post4Planet traces every BRSR-adapted figure back to a bill, meter reading or fuel log, compares offices only with comparable peers, and plans investments that never cut opening hours, accessible entry or delivery commitments.</p>
+      <p class="lead" style="font-size:.95rem">It is independent research software. It is <strong>not</strong> India Post software, is not endorsed by the Department of Posts, and does not produce certified BRSR filings.</p>
+      <div class="actions">
+        <a class="btn copper" href="#results">Read the results</a>
+        <a class="btn line" href="https://github.com/sunnykumar-dev-105/post4planet">Source on GitHub</a>
+      </div>
+    </div>
+    <div class="netmap">
+      <svg viewBox="0 0 440 300" role="img" aria-label="Diagram: one circle office linked to regions, divisions, a head office, sub offices and rural branch offices">
+        <g stroke="#2f4a6b" stroke-width="1.5">
+          <line x1="220" y1="40" x2="110" y2="110"/><line x1="220" y1="40" x2="330" y2="110"/>
+          <line x1="110" y1="110" x2="60" y2="180"/><line x1="110" y1="110" x2="160" y2="180"/>
+          <line x1="330" y1="110" x2="290" y2="180"/><line x1="330" y1="110" x2="380" y2="180"/>
+          <line x1="60" y1="180" x2="30" y2="250"/><line x1="60" y1="180" x2="85" y2="250"/>
+          <line x1="160" y1="180" x2="140" y2="250"/><line x1="160" y1="180" x2="190" y2="250"/>
+          <line x1="290" y1="180" x2="265" y2="250"/><line x1="290" y1="180" x2="315" y2="250"/>
+          <line x1="380" y1="180" x2="365" y2="250"/><line x1="380" y1="180" x2="415" y2="250"/>
+        </g>
+        <g font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#9fb2c8">
+          <circle cx="220" cy="40" r="11" fill="#c8743a"/><text x="238" y="44">CIRCLE</text>
+          <circle cx="110" cy="110" r="8" fill="#415a77"/><circle cx="330" cy="110" r="8" fill="#415a77"/><text x="344" y="114">REGION</text>
+          <g fill="#2f9e8f"><circle cx="60" cy="180" r="6"/><circle cx="160" cy="180" r="6"/><circle cx="290" cy="180" r="6"/><circle cx="380" cy="180" r="6"/></g>
+          <text x="392" y="176">DIVISION</text>
+          <g fill="#dfe7f0"><circle cx="30" cy="250" r="4"/><circle cx="85" cy="250" r="4"/><circle cx="140" cy="250" r="4"/><circle cx="190" cy="250" r="4"/><circle cx="265" cy="250" r="4"/><circle cx="365" cy="250" r="4"/><circle cx="415" cy="250" r="4"/></g>
+          <circle class="blink" cx="315" cy="250" r="6" fill="#d99a1e"/>
+          <text x="430" y="276" text-anchor="end" fill="#ffd98a">branch outage: counter hours at risk</text>
+          <text x="10" y="276">HO · SO · BO</text>
+        </g>
+      </svg>
+      <div class="cap">Illustrative hierarchy. The sample network in the software is fictional.</div>
+    </div>
+  </div>
+</div>
+
+<div class="tiers" aria-label="Network hierarchy used by the software">
+  <div><b>Circle</b><span>Consolidated reporting, capital envelopes</span></div>
+  <div><b>Region</b><span>Completeness, fair peer comparisons</span></div>
+  <div><b>Division</b><span>Approvals, inspections, fleet</span></div>
+  <div><b>Head / Sub office</b><span>Bills, meters, projects</span></div>
+  <div><b>Branch office</b><span>Field capture, outages, service hours</span></div>
+</div>
+
+<section class="blk" id="origin">
+  <div class="wrap">
+    <div class="rail"><span class="n">01</span>Origin</div>
+    <div>
+      <h2>A hackathon win, then an independent redevelopment</h2>
+      <p class="intro">The award belongs to the 2024 team project. The current software is a separate, later rebuild and has no award or official status of its own.</p>
+      <div class="cols">
+        <div class="panel award">
+          <h3>SIH 2024 · problem statement SIH1754</h3>
+          <p><em>A Digital BRSR Platform for India Post Network</em>, set by the Ministry of Communications, Department of Posts (<a href="https://finale.sih.gov.in/event/NC019">finale listing, centre NC019</a>).</p>
+          <p>Team <strong>Mini Juris 2.0</strong> of RGIPT won this challenge in the Smart India Hackathon 2024 grand finale. This is recorded in the <a href="https://www.rgipt.ac.in/pdf/Annual-Reports/2024-25.pdf#page=151">RGIPT Annual Report 2024–25 (printed p. 147)</a>, which names the six team members, including Sunny Kumar.</p>
+          <p style="font-size:.9rem;color:var(--muted)">That record verifies the award. It does not describe the features of the software below.</p>
+        </div>
+        <div class="panel rebuild">
+          <h3>Post4Planet · redevelopment (December 2026)</h3>
+          <ul class="list">
+            <li>A new codebase built with AI-assisted engineering (Claude Code), maintained by <a href="https://github.com/sunnykumar-dev-105">sunnykumar-dev-105</a>.</li>
+            <li>Extends the original idea into a research platform: evidence traceability, jurisdiction-scoped roles, fair comparison, service-protecting optimisation, offline field capture.</li>
+            <li>No India Post data, deployment, pilot or endorsement.</li>
+            <li>No independent field validation yet.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk alt" id="method">
+  <div class="wrap">
+    <div class="rail"><span class="n">02</span>Research method</div>
+    <div>
+      <h2>Question and method</h2>
+      <p class="intro"><em>Can a postal network report and improve its environmental performance with traceable evidence, without trading away the rural, accessible and reliable service it exists to provide?</em></p>
+      <ol class="steps">
+        <li><b>Ground the context in public evidence.</b> Office counts, rural share and building tenure come from dated government releases and are recomputed by a script.</li>
+        <li><b>Model a decision with service rules.</b> A fictional five-office scenario with eleven candidate actions and a budget, staff hours and mutually exclusive options. Every portfolio is enumerated exactly.</li>
+        <li><b>Compare decision rules.</b> Payback ranking, NPV maximisation, service-first greedy and service-constrained optimisation, each under base and downside savings.</li>
+        <li><b>Find the protection boundary.</b> Find the smallest budget that protects every service, and show the shortfall below it rather than a silently degraded plan.</li>
+        <li><b>Rebuild it as software.</b> The product's CP-SAT planner must reproduce the study. CI fails on any cell that differs from a fresh run.</li>
+        <li><b>Evaluate with people (planned).</b> Compare evidence-linked recommendations with ordinary reporting and a strong service-aware checklist. <strong>Not yet conducted.</strong></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="results">
+  <div class="wrap">
+    <div class="rail"><span class="n">03</span>Results</div>
+    <div>
+      <h2>What was found</h2>
+      <p class="intro">The decision study uses <strong>fictional</strong> offices, costs and effects invented to test the logic. These figures are not India Post quotations, records or predicted savings. Horizon: 8 years at 8%.</p>
+      <div class="ledger">
+        <table>
+          <thead><tr><th>Decision rule</th><th>Cost</th><th>Base NPV</th><th>Downside NPV</th><th>Services</th></tr></thead>
+          <tbody>
+            <tr class="gap"><td>Payback ranking alone</td><td class="fig">₹3.05 lakh</td><td class="fig">₹10.81 lakh</td><td class="fig">₹7.80 lakh</td><td class="st">3 gaps</td></tr>
+            <tr class="gap"><td>NPV maximisation alone</td><td class="fig">₹3.85 lakh</td><td class="fig">₹12.17 lakh</td><td class="fig">₹7.95 lakh</td><td class="st">3 gaps</td></tr>
+            <tr class="pass"><td>Service first, then greedy payback</td><td class="fig">₹3.70 lakh</td><td class="fig">₹3.97 lakh</td><td class="fig">₹2.85 lakh</td><td class="st">Pass</td></tr>
+            <tr class="pass"><td>Service-constrained, best base NPV</td><td class="fig">₹5.75 lakh</td><td class="fig">₹8.24 lakh</td><td class="fig">₹2.19 lakh</td><td class="st">Pass</td></tr>
+            <tr class="pass"><td>Service-constrained, best downside NPV</td><td class="fig">₹5.05 lakh</td><td class="fig">₹5.34 lakh</td><td class="fig">₹3.11 lakh</td><td class="st">Pass</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.9rem;color:var(--muted)">Source: <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/docs/PRODUCT_AND_RESEARCH.md">PRODUCT_AND_RESEARCH.md §9</a>, reproduced by <code>research/study.py</code> and the product planner.</p>
+
+      <div class="cols" style="margin-top:22px">
+        <div class="panel">
+          <h3>Key findings <span class="src fic">fictional scenario</span></h3>
+          <ul class="list">
+            <li>307 portfolios fit budget and staff limits; only <strong>61</strong> also meet every service rule.</li>
+            <li>Purely financial rules leave three service gaps: an inaccessible entrance, shorter opening hours at one office, and a lower on-time metric at the hub.</li>
+            <li>Protecting services costs modelled return: the best service-safe plan's NPV is ₹8.24 lakh against ₹12.17 lakh unconstrained.</li>
+            <li>The minimum protecting budget is <strong>₹1.85 lakh / 44 staff hours</strong>. One rupee less makes the scenario infeasible, and the software reports the shortfall.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Public context <span class="src pub">public data</span></h3>
+          <ul class="list">
+            <li>164,987 post offices in a March 2025 release, of which 149,164 (90.41%) were rural (<a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2110687">PIB</a>).</li>
+            <li>19,541 of 25,123 departmental offices (77.78%) were in rented buildings in FY2021–22. Branch offices are excluded and this is a historical figure (<a href="https://www.indiapost.gov.in/VAS/DOP_PDFFiles/AnnualReportEng2021_22.pdf#page=80">DoP Annual Report</a>).</li>
+            <li>Published line items for an estates scheme sum to ₹10 crore less than its headline (<a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2341199">PIB</a>). The gap is unreconciled; it is not evidence of loss or misuse.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Software checks <span class="src sim">simulation</span></h3>
+          <ul class="list">
+            <li>Fair comparison on the fictional network: of the 6 offices a naive per-transaction ranking puts in the worst quartile, none is flagged when compared with matched peers. This demonstrates the method only.</li>
+            <li>Offline sync, 500 records under 30% link failure: 0 duplicates with the idempotent protocol vs 81 with naive retry.</li>
+          </ul>
+        </div>
+        <div class="panel risk">
+          <h3>Limitations <span class="src unt">untested</span></h3>
+          <ul class="list">
+            <li>Constant benefits, additive service effects and exhaustive enumeration apply only to this small, defined problem.</li>
+            <li>No carbon savings are inferred. kWh and litres stay separate.</li>
+            <li>OCR was tested only on generated documents. No accuracy on real bills is claimed.</li>
+            <li>The hypothesis that evidence-linked recommendations improve decisions is untested. Not peer reviewed.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk alt" id="system">
+  <div class="wrap">
+    <div class="rail"><span class="n">04</span>System</div>
+    <div>
+      <h2>Architecture and functions</h2>
+      <p class="intro">Release v0.2.0 is the reference edition: Django REST API, React PWA and a Flutter field app. A network-centred redesign on free hosting is in progress; see <a href="/app/">App</a>.</p>
+      <div class="stack">
+        <div class="hd"><b>Clients</b>React PWA (map, BRSR studio, decisions) and Flutter field app</div>
+        <div class="hd"><b>API</b>Django REST, organisation-scoped, capability-based roles</div>
+        <div class="hd"><b>Jurisdiction</b>Every role is scoped to its circle, region, division or office</div>
+        <div class="hd"><b>Storage</b>PostgreSQL, private evidence files, audit log</div>
+        <div><b>Evidence</b>Bills, meters and fuel logs; OCR; human confirmation; independent verification</div>
+        <div><b>BRSR-adapted studio</b>Each indicator traced to its evidence, with completeness per office</div>
+        <div><b>Fair comparison</b>Peers matched by office kind and context; "not available" when too few</div>
+        <div><b>Service protection</b>Opening hours, accessible entry and delivery commitments as hard constraints</div>
+        <div><b>Decision studio</b>CP-SAT planner, frozen and hashed inputs, honest solver status</div>
+        <div><b>Resilience</b>Outages, disruptions, backup power and continuity plans</div>
+        <div><b>Fleet</b>Vehicles, fuel logs linked to readings, owner-or-manager rules</div>
+        <div><b>Field capture</b>Offline queue bound to user, organisation and server</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="screens">
+  <div class="wrap">
+    <div class="rail"><span class="n">05</span>Screens</div>
+    <div>
+      <h2>The running software</h2>
+      <p class="intro">Real captures of the application on local development servers, not mockups. Every office, person and figure is fictional sample data.</p>
+      <div class="strip">
+        <figure><img src="/assets/screens/network-command-centre.webp" alt="Network command centre with office alerts" loading="lazy" width="1400" height="1148"><figcaption><b>Network command centre</b>Alerts and completeness across the jurisdiction.<span class="ver">v0.1.0 · desktop · local build · 27 Dec 2026</span></figcaption></figure>
+        <figure><img src="/assets/screens/network-map.webp" alt="Map of fictional post offices" loading="lazy" width="1400" height="875"><figcaption><b>Network map</b>Offices by kind and status, with drill-down.<span class="ver">v0.1.0 · desktop · local build</span></figcaption></figure>
+        <figure><img src="/assets/screens/brsr-studio.webp" alt="BRSR-adapted studio with traced indicators" loading="lazy" width="1400" height="1540"><figcaption><b>BRSR-adapted studio</b>Indicators with evidence trace and completeness.<span class="ver">v0.1.0 · desktop · local build</span></figcaption></figure>
+        <figure><img src="/assets/screens/fair-comparison.webp" alt="Branch fair comparison against matched peers, dark theme" loading="lazy" width="1400" height="875"><figcaption><b>Fair comparison</b>A branch against matched peers only.<span class="ver">v0.1.0 · desktop · dark theme</span></figcaption></figure>
+        <figure><img src="/assets/screens/decision-studio.webp" alt="Decision studio research plan" loading="lazy" width="1400" height="1540"><figcaption><b>Decision studio</b>A service-constrained plan with its reasons.<span class="ver">v0.1.0 · desktop · local build</span></figcaption></figure>
+        <figure><img src="/assets/screens/resilience.webp" alt="Resilience centre" loading="lazy" width="1400" height="1540"><figcaption><b>Resilience centre</b>Outages and continuity by office.<span class="ver">v0.1.0 · desktop · local build</span></figcaption></figure>
+        <figure><img src="/assets/screens/tablet-fleet.webp" alt="Fleet view on a tablet-width screen" loading="lazy" width="820" height="902"><figcaption><b>Tablet layout</b>Fleet at 820 px.<span class="ver">v0.2.0 · tablet · automated UI audit</span></figcaption></figure>
+        <figure><img src="/assets/screens/mobile-capture.webp" alt="Field capture on a phone-width screen" loading="lazy" width="390" height="844" style="max-width:300px;margin:0 auto;border-bottom:0"><figcaption><b>Phone layout</b>Field capture at 390 px.<span class="ver">v0.2.0 · mobile web · automated UI audit</span></figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk alt" id="status">
+  <div class="wrap">
+    <div class="rail"><span class="n">06</span>Status</div>
+    <div>
+      <h2>Deployment and testing</h2>
+      <p class="intro">As of 27 December 2026, release v0.2.0 (<a href="https://github.com/sunnykumar-dev-105/post4planet/commit/691ab60">691ab60</a>).</p>
+      <div class="meters">
+        <div class="meter"><div class="v">109</div><div class="k">backend tests passing (SQLite and PostgreSQL)</div></div>
+        <div class="meter"><div class="v">14 · 10</div><div class="k">web unit · end-to-end tests passing</div></div>
+        <div class="meter"><div class="v">10</div><div class="k">Flutter tests passing</div></div>
+        <div class="meter"><div class="v">6 / 6</div><div class="k">CI jobs green, including container integration</div></div>
+      </div>
+      <div class="cols">
+        <div class="panel rebuild"><h3>Verified</h3><ul class="list">
+          <li><a href="https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52075502865">GitHub Actions run</a>: backend, research verifier, web, e2e, container, Flutter.</li>
+          <li>Container image checked against PostgreSQL: migrations, sign-in, evidence persistence, backup and restore.</li>
+          <li>Field app on an <strong>Android emulator</strong>: offline start, outage report, reconnect, single sync.</li>
+          <li>UI audited at desktop, tablet and phone widths across roles.</li>
+        </ul></div>
+        <div class="panel risk"><h3>Not yet</h3><ul class="list">
+          <li>No public live application. <a href="/app/">/app</a> explains the status.</li>
+          <li>No physical-device testing of camera or QR.</li>
+          <li>No public Android download (signed release pending).</li>
+          <li>No real postal data, users or field trial.</li>
+        </ul></div>
+      </div>
+      <p style="margin-top:18px">Docs: <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/RESEARCH.md">Research</a> · <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/docs/SOURCES.md">Sources</a> · <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/TEST_REPORT.md">Test report</a> · <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/DEPLOYMENT.md">Deployment</a> · <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/CHANGELOG.md">Changelog</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="references">
+  <div class="wrap">
+    <div class="rail"><span class="n">07</span>References</div>
+    <div>
+      <h2>Selected sources</h2>
+      <ul class="list">
+        <li>SEBI circular on Business Responsibility and Sustainability Reporting, 10 May 2021: <a href="https://www.sebi.gov.in/sebi_data/attachdocs/may-2021/1620655793598.pdf">PDF</a>. Post4Planet adapts the framework; no regulatory applicability is claimed.</li>
+        <li>Universal Postal Union, OSCAR emissions tool (direct prior art): <a href="https://www.upu.int/en/Postal-Solutions/Technical-Solutions/Products/OSCAR">upu.int</a></li>
+        <li>UPU climate action: <a href="https://www.upu.int/en/universal-postal-union/activities/sustainable-development/climate-action">upu.int</a></li>
+        <li>UPU postal reform guide, economics of universal service: <a href="https://www.upu.int/UPU/media/upu/files/membersCentre/policyAdvisoryAssistance/postalReformGuideFocusAreaThreeEn.pdf#page=26">PDF</a></li>
+        <li>Department of Posts Citizen's Charter 2021: <a href="https://www.indiapost.gov.in/documents/CitizenCharter2021.pdf">PDF</a></li>
+        <li>Full annotated list (S1–S12): <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/docs/SOURCES.md">docs/SOURCES.md</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="base">
+  <div class="wrap">
+    <span>Post4Planet · independent research extension of SIH1754 · fictional sample network · not affiliated with or endorsed by India Post</span>
+    <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://github.com/sunnykumar-dev-105/iitf-campus">Sister project: IITF Campus</a></span>
+  </div>
+</footer>
+</body>
+</html>

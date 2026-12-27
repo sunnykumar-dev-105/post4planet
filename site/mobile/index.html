@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field app — Post4Planet</title>
+<meta name="description" content="Status of the Post4Planet Field Android app: emulator-tested development build, no public download yet.">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="Post4Planet home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#c8743a"/><path d="M7 11h18v11H7z" fill="none" stroke="#0d1b2a" stroke-width="2.2"/><path d="M7 11l9 7 9-7" fill="none" stroke="#0d1b2a" stroke-width="2.2"/></svg>
+      Post4Planet <small>network research edition</small>
+    </a>
+    <nav class="ops" aria-label="Sections">
+      <a class="opt" href="/#origin">Origin</a>
+      <a class="opt" href="/#method">Method</a>
+      <a href="/#results">Results</a>
+      <a class="opt" href="/#system">System</a>
+      <a href="/#status">Status</a>
+      <a href="/app/">App</a>
+      <a href="/mobile/">Field app</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="blk">
+  <div class="wrap">
+    <div class="rail"><span class="n">/mobile</span>Field app</div>
+    <div>
+      <h1>Post4Planet Field for Android</h1>
+      <p class="intro">A Flutter app for staff at head, sub and branch offices: report outages and service problems, capture meter readings and documents, and keep working without a connection. Each item is queued on the device for the signed-in user and office, and is sent exactly once.</p>
+      <div class="handsets">
+        <figure><img src="/assets/screens/android-offline-offices.webp" alt="Field app offline with the assigned offices restored from cache" loading="lazy" width="420" height="937"><figcaption><b>Offline start</b>Signed in; assigned offices restored from the device.<span class="ver">v0.2.0 · Android emulator (API 35)</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-saved-offline.webp" alt="Outage report saved offline" loading="lazy" width="420" height="937"><figcaption><b>Saved offline</b>The outage report waits in the queue.<span class="ver">v0.2.0 · Android emulator</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-synced.webp" alt="Report synced after reconnecting" loading="lazy" width="420" height="937"><figcaption><b>Synced</b>After reconnecting, one server record.<span class="ver">v0.2.0 · Android emulator</span></figcaption></figure>
+      </div>
+      <div class="cols" style="margin-top:22px">
+        <div class="panel rebuild"><h3>Tested</h3><ul class="list">
+          <li>10 automated Flutter tests (queue isolation, retry safety, evidence dependencies); static analysis clean.</li>
+          <li>End to end on an Android emulator: offline start, report, reconnect, single sync.</li>
+        </ul></div>
+        <div class="panel risk"><h3>Not tested yet</h3><ul class="list">
+          <li>Camera, QR and document scanning on a physical phone.</li>
+          <li>A signed release build. No APK is offered until one is built, signed and tested.</li>
+        </ul></div>
+      </div>
+      <h2 style="margin-top:34px">Try it today</h2>
+      <p class="intro">Build the development version from source: <code>cd mobile &amp;&amp; flutter run</code> (<a href="https://github.com/sunnykumar-dev-105/post4planet/tree/main/mobile">mobile folder</a>). Instructions for installing the web app will be added here once the <a href="/app/">live application</a> is hosted.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="base">
+  <div class="wrap">
+    <span>Post4Planet · independent research extension of SIH1754 · fictional sample network · not affiliated with or endorsed by India Post</span>
+    <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://github.com/sunnykumar-dev-105/iitf-campus">Sister project: IITF Campus</a></span>
+  </div>
+</footer>
+</body>
+</html>

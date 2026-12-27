@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application status — Post4Planet</title>
+<meta name="description" content="The Post4Planet application is not yet publicly hosted. How to run it locally, and what is planned.">
+<meta name="theme-color" content="#0d1b2a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="/" aria-label="Post4Planet home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#c8743a"/><path d="M7 11h18v11H7z" fill="none" stroke="#0d1b2a" stroke-width="2.2"/><path d="M7 11l9 7 9-7" fill="none" stroke="#0d1b2a" stroke-width="2.2"/></svg>
+      Post4Planet <small>network research edition</small>
+    </a>
+    <nav class="ops" aria-label="Sections">
+      <a class="opt" href="/#origin">Origin</a>
+      <a class="opt" href="/#method">Method</a>
+      <a href="/#results">Results</a>
+      <a class="opt" href="/#system">System</a>
+      <a href="/#status">Status</a>
+      <a href="/app/">App</a>
+      <a href="/mobile/">Field app</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="blk">
+  <div class="wrap">
+    <div class="rail"><span class="n">/app</span>Application</div>
+    <div>
+      <ul class="flags light"><li class="amber">Not publicly hosted</li><li>Latest verified release v0.2.0</li><li class="teal">Network redesign in progress</li></ul>
+      <h1>The live application is not hosted yet</h1>
+      <p class="intro">This address is reserved for the working Post4Planet application. It will go live only once it runs on free hosting with a real backend and has been tested there. Until then nothing here claims to be live.</p>
+      <div class="cols">
+        <div class="panel rebuild"><h3>Available now</h3><ul class="list">
+          <li>The full reference edition (Django REST API, React PWA, Flutter field app) runs locally and in Docker, with all CI checks green.</li>
+          <li>A fictional sample network (circles, divisions, head, sub and branch offices) with a sign-in for each role.</li>
+          <li>The <a href="/#screens">screenshots</a> are captures of that build.</li>
+        </ul></div>
+        <div class="panel"><h3>Planned for this address</h3><ul class="list">
+          <li>A network-centred redesign: geographic drill-down from circle to branch, reporting completeness, rural service protection, fleet, resilience, capital allocation and field inspection.</li>
+          <li>Free hosting only. The Django and OR-Tools edition remains the reference implementation.</li>
+          <li>A clearly labelled local research workspace that never presents local changes as synced.</li>
+        </ul></div>
+      </div>
+      <h2 style="margin-top:34px">Run it yourself</h2>
+      <p class="intro">Tested with Python 3.13 and Node 24 (the versions used in CI). See the <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/README.md">README</a> and the <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/DEPLOYMENT.md">deployment guide</a>.</p>
+<pre><code>git clone https://github.com/sunnykumar-dev-105/post4planet.git
+cd post4planet
+python -m venv .venv &amp;&amp; .venv/Scripts/pip install -r backend/requirements-dev.txt   # .venv/bin on macOS/Linux
+cp .env.example .env
+cd backend &amp;&amp; python manage.py migrate &amp;&amp; python manage.py seed_demo &amp;&amp; python manage.py runserver
+# in a second terminal, from the repository root
+cd web &amp;&amp; npm ci &amp;&amp; npm run dev    # http://localhost:5173</code></pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="base">
+  <div class="wrap">
+    <span>Post4Planet · independent research extension of SIH1754 · fictional sample network · not affiliated with or endorsed by India Post</span>
+    <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://github.com/sunnykumar-dev-105/iitf-campus">Sister project: IITF Campus</a></span>
+  </div>
+</footer>
+</body>
+</html>
