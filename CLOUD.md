@@ -42,6 +42,22 @@ Without step 3 the uploaded app is demo-only and says so on its start screen.
 - **Build with a workspace preset** (both values are public): `flutter build apk --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_…`. Without them the person types both on the sign-in screen.
 - **Not verified**: no physical phone and no emulator run of the cloud edition yet (camera, QR scanning, ML Kit and real Supabase sign-in are untested on a device). The debug APK builds; no signed release exists. There is no on-phone demo workspace; the fictional demo is the web app.
 
+## How this differs from the sister product
+
+The two products share infrastructure (Supabase client pattern, scoped offline queue, OCR confirmation rule, Pages build) but not product experience.
+
+| | IITF Campus (campus-first) | Post4Planet (network-first) |
+|---|---|---|
+| Unit of work | A place: campus › building › room | An office inside a jurisdiction: circle › region › division › office |
+| Access model | Organisation-wide roles; confidential reporters hidden | Every membership has a jurisdiction; rows visible and writable only inside it |
+| Web home | Today: role worklists for one campus | Network: hierarchy drill-down, schematic map, service KPIs |
+| Main field record | Problem report with photo, meter reading | Weekly service report (missing ≠ zero), disruption, fuel fill |
+| Distinct modules | Spaces (bookings), Campus Care, Missions for student teams, Roadmap | Continuity, BRSR-adapted reporting completeness, fleet and fuel, peer benchmarking |
+| Planning | Campus decision studio with protected service requirements (for example step-free routes) | Service-constrained investment round per division, covering budgets |
+| Phone navigation | Campus · Report · Repairs/Missions · Mine; outbox in the app bar | Offices · Fleet · Capture · Sync; jurisdiction under every title |
+| Look | Light paper and forest green, rounded cards | Navy and copper console, status bars on office cards |
+| QR tags | Room codes (`IITF:SCI-L2`) | Vehicle labels and office codes (`P4P:RV-02`) |
+
 ## Free-tier limits (checked 27 December 2026 on the providers' pricing pages)
 
 | Service | Limit that matters | What happens |
