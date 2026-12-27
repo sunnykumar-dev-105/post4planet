@@ -2,6 +2,24 @@
 
 Status: **not deployed.** The image, configuration and checks below are prepared. Deploying needs a hosting account chosen and authorised by the owner; no paid service or new account has been set up.
 
+## Public project website (Cloudflare Pages)
+
+The static project website lives in `site/` (no build step, no external assets, security headers in `site/_headers`).
+
+| | |
+|---|---|
+| Production URL | https://post4planet.pages.dev/ |
+| Cloudflare Pages project | `post4planet` (Direct Upload, Free plan) |
+| Routes | `/` project page · `/app/` application status (no live app yet) · `/mobile/` Android status · unknown paths return the 404 page |
+| First deployed | 27 December 2026, by the owner through the dashboard, from `dev/0.3` |
+
+Redeploy by uploading the contents of `site/` to the **existing** project. Do not create a new project; that would change the URL.
+
+- Dashboard: Workers & Pages → `post4planet` → Create deployment → upload a zip of `site/` (for example `git archive --format=zip -o site.zip HEAD:site`).
+- CLI (once a token exists): `npx wrangler pages deploy site --project-name post4planet --branch main`. Use an API token restricted to **Account → Cloudflare Pages → Edit** for this one account, kept in the `CLOUDFLARE_API_TOKEN` environment variable and never committed.
+
+After each deployment, check `/`, `/app/`, `/mobile/`, a missing path (expect 404) and the response headers.
+
 ## What ships
 
 One container image (`Dockerfile`). Node builds the PWA, then a Python 3.13 image runs Django under gunicorn and serves both `/api` and the PWA (static files via WhiteNoise).

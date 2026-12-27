@@ -36,6 +36,7 @@
       <ul class="flags light"><li class="amber">Not publicly hosted</li><li>Latest verified release v0.2.0</li><li class="teal">Network redesign in progress</li></ul>
       <h1>The live application is not hosted yet</h1>
       <p class="intro">This address is reserved for the working Post4Planet application. It will go live only once it runs on free hosting with a real backend and has been tested there. Until then nothing here claims to be live.</p>
+      <h2>Current status</h2>
       <div class="cols">
         <div class="panel rebuild"><h3>Available now</h3><ul class="list">
           <li>The full reference edition (Django REST API, React PWA, Flutter field app) runs locally and in Docker, with all CI checks green.</li>
@@ -50,7 +51,7 @@
       </div>
       <h2 style="margin-top:34px">Run it yourself</h2>
       <p class="intro">Tested with Python 3.13 and Node 24 (the versions used in CI). See the <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/README.md">README</a> and the <a href="https://github.com/sunnykumar-dev-105/post4planet/blob/main/DEPLOYMENT.md">deployment guide</a>.</p>
-<pre><code>git clone https://github.com/sunnykumar-dev-105/post4planet.git
+<pre tabindex="0" role="region" aria-label="Commands to run the application locally"><code>git clone https://github.com/sunnykumar-dev-105/post4planet.git
 cd post4planet
 python -m venv .venv &amp;&amp; .venv/Scripts/pip install -r backend/requirements-dev.txt   # .venv/bin on macOS/Linux
 cp .env.example .env
@@ -65,7 +66,7 @@ cd web &amp;&amp; npm ci &amp;&amp; npm run dev    # http://localhost:5173</code
 <footer class="base">
   <div class="wrap">
     <span>Post4Planet · independent research extension of SIH1754 · fictional sample network · not affiliated with or endorsed by India Post</span>
-    <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://github.com/sunnykumar-dev-105/iitf-campus">Sister project: IITF Campus</a></span>
+    <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://iitf-campus.pages.dev/">Sister project: IITF Campus</a></span>
   </div>
 </footer>
 </body>

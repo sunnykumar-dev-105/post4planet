@@ -4,6 +4,8 @@
 
 > Independent research and engineering extension of the team project for **SIH1754**, *A Digital BRSR Platform for India Post Network* (Smart India Hackathon 2024; winning team Mini Juris 2.0, RGIPT — see [docs/SOURCES.md](docs/SOURCES.md)). This repository is a new implementation. It is **not** an India Post product, is not endorsed by any government body, and has **not** been validated in a real postal network. BRSR features are *BRSR-adapted research software*, not an official filing or certified compliance system.
 
+**Project website:** https://post4planet.pages.dev/ — research summary, findings, screenshots and status. `https://post4planet.pages.dev/app/` is reserved for the working application and currently explains its status; it is not yet a live application. Sister project: [IITF Campus](https://iitf-campus.pages.dev/).
+
 ![Network Command Centre](docs/screenshots/01-network-command-centre.png)
 
 ## What it does

@@ -57,8 +57,8 @@ nav.ops a:hover { background: var(--navy-2); color: #fff; }
 .flags li.teal { border-color: var(--signal); color: #8fe0d4; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .btn { display: inline-block; padding: 11px 18px; border-radius: 4px; font-weight: 600; text-decoration: none; }
-.btn.copper { background: var(--copper); color: #fff; }
-.btn.copper:hover { background: #d9844a; color: #fff; }
+.btn.copper { background: var(--copper-d); color: #fff; }
+.btn.copper:hover { background: #874519; color: #fff; }
 .btn.line { border: 1px solid #6c86a4; color: #e8eef5; }
 .btn.line:hover { border-color: #fff; color: #fff; }
 .netmap { background: #0a1522; border: 1px solid #2b4362; border-radius: 8px; padding: 10px; }
