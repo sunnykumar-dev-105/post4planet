@@ -35,17 +35,18 @@ cd backend && python manage.py migrate && python manage.py seed_demo && python m
 cd web && npm ci && npm run dev    # http://localhost:5173
 ```
 
-Pick a role under **Explore the sample network** on the sign-in page. Every office, person and figure there is fictional and is not India Post data. `docker compose up --build` runs the app with PostgreSQL; see [DEPLOYMENT.md](DEPLOYMENT.md).
+Pick a role under **Explore the sample network** on the sign-in page. Every office, person and figure there is fictional and is not India Post data. The sample is available in development (`DJANGO_DEBUG=1`); in production it is off unless `DEMO_WORKSPACE_ENABLED=1`, and then read-only. `docker compose up --build` runs the app with PostgreSQL (add `DEMO_WORKSPACE_ENABLED=1 SEED_DEMO=1` for the sample); see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Tests (27 December 2026)
 
 | Suite | Result |
 |---|---|
-| Backend pytest (`cd backend && pytest -o addopts=""`) | 77 passed |
+| Backend pytest (`cd backend && pytest -o addopts=""`) | 109 passed |
 | Original research unit tests (`python -m unittest discover -s tests`) | 5 passed |
-| Web unit (Vitest) | 6 passed |
+| Web unit (Vitest) | 14 passed |
 | End-to-end (Playwright, desktop + mobile) | 10 passed |
-| Flutter (`flutter test`) | 4 passed; debug APK builds |
+| Flutter (`flutter test`) | 10 passed; debug APK builds |
+| GitHub Actions (PostgreSQL, research verifier, e2e, container integration, Flutter) | all jobs green |
 | Research reproduction | 25/25 reference checks match |
 
 See [TEST_REPORT.md](TEST_REPORT.md) for scope and what was not verified.

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.0 — 27 December 2026 (release hardening; not deployed)
+
+- **Fixed.**
+  - CI failures from the first push.
+  - Cross-tenant plan owner.
+  - Unvalidated optimizer inputs.
+  - Missing jurisdiction checks on meters.
+  - Server errors on malformed input.
+  - Orphaned files after organisation purge.
+  - Sample seeding behind production hosts.
+  - Mobile offline start-up.
+  - Fuel-log edits and deletes not updating readings.
+- **Security.**
+  - Sample workspace off by default and read-only when enabled.
+  - Sandbox limits, short sessions and scheduled reset.
+  - Sample and real accounts kept apart.
+- **Offline.** Web and Flutter queues are isolated by user, organisation and server, with interrupted-sync recovery, session-expiry handling and photo-before-record ordering.
+- **CI.**
+  - Strict research verifier.
+  - Container integration job, including backup/restore.
+  - Flutter analyze, test and debug APK job.
+  - Jobs run independently, so all of them report.
+- **Tests.** Backend 109; Vitest 14; Playwright 10; Flutter 10. New suites cover the sample-workspace guard, integrity and synthetic OCR robustness.
+- **Docs.** DEPLOYMENT.md rewritten (environment, sample policy, HTTPS, resources, health, backup and restore, mobile install and signing); UI audit and emulator screenshots added.
+
 ## 0.1.0 — 27 December 2026
 
 First working release of the SIH1754 research extension (not deployed).

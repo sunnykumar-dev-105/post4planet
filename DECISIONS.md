@@ -13,3 +13,20 @@
 11. **Postal Field app ID `org.post4planet.field`**; same Flutter pins as IITF (connectivity_plus 6, AGP 8.7.3, Gradle 8.10.2, compileSdk 36).
 12. **Original study files stay untouched** at `research/` and `tests/` in their original layout; CI regenerates `results.csv` and fails on any diff.
 13. **No licence chosen** — the author's decision.
+
+## Release hardening (27 December 2026)
+
+14. **Strict research verification instead of `git diff`.** The original scripts run unchanged in a temporary copy. Every output cell must match the committed CSV exactly, with no numeric tolerance. CRLF and BOM differences are reported but do not fail, because they depend on checkout settings, not on the research. Committed evidence is restored to its original bytes.
+15. **Offline items belong to a user, an organisation and a server.**
+   - Items are never sent under another identity.
+   - Items without an owner (from before this change) are kept and must be claimed explicitly.
+   - A 401 stops syncing without deleting anything.
+   - Records that depend on a photo wait for the server to acknowledge it, and are blocked if the photo is refused.
+16. **Sample workspace: read-only by default, not disposable per visitor.**
+   - Per-visitor workspaces would mean seeding (with OCR) on every visit.
+   - A read-only shared sample plus a sandbox mode with limits and scheduled resets gives the same protection at a fraction of the cost.
+   - The guard is middleware, so it covers every endpoint, including function views and bearer tokens.
+17. **Organisation purge deletes files after commit.** Resets and deletions must not leave documents on disk. Deleting after commit means a rolled-back purge never loses files.
+18. **Cache only what the field form needs.** The mobile app caches the signed-in profile and the office list, per server, organisation and user, so reporting works after an offline start. Nothing else is cached, and the cache is cleared on sign-out or session expiry.
+19. **Container checks report through annotations.** GitHub job logs need sign-in to read, so `ci_integration.sh` reports failures and the application log tail as workflow annotations.
+

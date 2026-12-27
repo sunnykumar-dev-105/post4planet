@@ -2,6 +2,23 @@
 
 Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, partly verified · ⛔ blocked on external action.
 
+## Release hardening (27 December 2026)
+
+| Area | Status | Evidence |
+|---|---|---|
+| CI failures from the first push | ✅ fixed | all 6 jobs green: https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52073329533 |
+| Research reproduction (strict, cell for cell) | ✅ | CI `research` job |
+| Offline queue isolation (web + Flutter) by user, organisation, server; recovery; photo dependency | ✅ | Vitest 14, flutter test 10, emulator check |
+| Mobile offline start (profile and office cache) | ✅ | emulator check (found and fixed) |
+| Public sample workspace guard | ✅ | `test_demo_security.py`; off by default, read-only when enabled |
+| Security and integrity regression | ✅ | `test_integrity.py`, purge files test |
+| OCR robustness on synthetic documents | ✅ behaviour only | `test_ocr_robustness.py`; no accuracy claim |
+| Container integration incl. backup/restore | ✅ in CI | `deploy/ci_integration.sh` |
+| Flutter analyze, test, debug APK in CI | ✅ | CI `mobile` job, APK artifact |
+| UI audit at 3 viewports | ✅ | inspector incl. dead-control check; `docs/screenshots/audit/` |
+| Physical device, PWA install on phone | ⏳ | owner or tester with hardware |
+| Public deployment | ⛔ | needs the owner's choice of host and account (DEPLOYMENT.md) |
+
 | Milestone | Status |
 |---|---|
 | M0 Sources inspected; study reproduced (307/61) | ✅ |
@@ -12,7 +29,7 @@ Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, 
 | M5 Projects, tasks, impact | ✅ |
 | M6 Postal Field app | 🟡 analysed, unit-tested, debug APK built; not run on a device |
 | M7 Integration, UX, tests | ✅ inspection at 3 viewports × 5 roles; 10 e2e |
-| M8 Deployment preparation | 🟡 Docker/Compose/CI written, not executed locally; not deployed |
+| M8 Deployment preparation | ✅ image verified in CI against PostgreSQL (persistence, backup/restore); not deployed |
 
 ## Capability inventory
 
@@ -33,8 +50,8 @@ Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, 
 
 ## Next steps
 
-1. Run the Postal Field app on a device; add widget tests.
-2. Execute Docker Compose and CI on GitHub.
+1. Test the Flutter app on a physical device (camera, QR, photo upload) and add widget tests for the main screens.
+2. Run `docker compose up` on the chosen host (the image is verified in CI; Compose itself was not run locally because Docker is not installed here).
 3. Self-host map tiles (or configure an authorised tile provider) for fully offline maps.
 4. Calibrate fair-comparison thresholds and BRSR mappings with real, authorised office data and current official definitions.
 5. Replace illustrative emission factors with verified current values.
