@@ -120,7 +120,38 @@ def test_fuel_logs_create_readings_and_flag_problems(network):
     ev = fm.post("/api/vehicles/", {"office": office.id, "registration": "EV-01", "kind": "ev", "fuel": "electric"}).json()
     assert staff.post("/api/fuel-logs/", {"vehicle": ev["id"], "date": base.isoformat(), "litres": "5"}).status_code == 400
     summary = network["director"].get("/api/fleet/summary/").json()
-    assert summary["totals"]["litres"] > 0 and summary["vehicles"][0]["flags"] >= 1
+    by_reg = {x["registration"]: x for x in summary["vehicles"]}
+    assert summary["totals"]["litres"] > 0
+    assert by_reg["TEST-01"]["flags"] >= 2 and by_reg["EV-01"]["litres"] == 0
+    assert [x["registration"] for x in summary["vehicles"]] == sorted(by_reg)  # deterministic order
+
+
+def test_fuel_log_edit_move_delete_keep_readings_consistent(network):
+    org = network["org"]
+    fm, staff, other_staff = network["facility_manager"], network["student"], network["maintenance"]  # maintenance: fleet.log but not fleet.manage
+    d1 = Site.objects.get(organization=org, code="D1-HO")
+    d2 = Site.objects.get(organization=org, code="D2-HO")
+    v1 = fm.post("/api/vehicles/", {"office": d1.id, "registration": "MOVE-01", "kind": "van", "fuel": "diesel"}).json()
+    v2 = fm.post("/api/vehicles/", {"office": d2.id, "registration": "MOVE-02", "kind": "van", "fuel": "petrol"}).json()
+    log = staff.post("/api/fuel-logs/", {"vehicle": v1["id"], "date": date.today().isoformat(), "litres": "20", "cost": "1800"}).json()
+    reading = Reading.objects.get(fuel_log__id=log["id"])
+    reading.status = "verified"
+    reading.save()
+    # Edit: the linked reading follows and loses its verification.
+    upd = staff.patch(f"/api/fuel-logs/{log['id']}/", {"litres": "25", "version": log["version"]})
+    assert upd.status_code == 200, upd.content
+    reading.refresh_from_db()
+    assert reading.value == 25 and reading.status == "confirmed" and reading.indicator.code == "ENV.FUEL.DIESEL"
+    # Move to another vehicle: site and fuel indicator move with it.
+    staff.patch(f"/api/fuel-logs/{log['id']}/", {"vehicle": v2["id"], "version": upd.json()["version"]})
+    reading.refresh_from_db()
+    assert reading.site_id == d2.id and reading.indicator.code == "ENV.FUEL.PETROL"
+    # Another field worker cannot change or delete it.
+    assert other_staff.delete(f"/api/fuel-logs/{log['id']}/").status_code in (403, 404)
+    totals_before = network["director"].get("/api/fleet/summary/").json()["totals"]["litres"]
+    assert staff.delete(f"/api/fuel-logs/{log['id']}/").status_code == 204
+    assert not Reading.objects.filter(pk=reading.pk).exists()
+    assert network["director"].get("/api/fleet/summary/").json()["totals"]["litres"] == totals_before - 25
 
 
 def test_offline_fuel_log_sync_is_idempotent(network):

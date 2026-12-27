@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, setOrg } from "./api";
+import { setIdentity } from "./offline";
 
 export type Membership = {
   organization: { id: number; name: string; slug: string; kind: string; is_demo: boolean; currency: string };
@@ -44,7 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setOrg(membership?.organization.slug ?? null);
-  }, [membership]);
+    // Offline queue and drafts are bound to this user and organization.
+    setIdentity(me?.id ?? null);
+  }, [membership, me]);
 
   const setMe = useCallback((m: Me | null) => {
     setMeState(m);

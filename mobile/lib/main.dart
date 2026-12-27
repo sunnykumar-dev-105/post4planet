@@ -41,6 +41,16 @@ class AppState extends ChangeNotifier {
 
   List<String> get roles => ((membership?['roles'] as List?) ?? []).cast<String>();
   bool can(String cap) => ((membership?['capabilities'] as List?) ?? []).contains(cap);
+  bool sessionExpired = false;
+
+  /// Offline items are bound to this user, organization and server; null when signed out.
+  QueueScope? get scope => me == null || api.org == null ? null : QueueScope(user: '${me!['id']}', org: api.org!, server: api.baseUrl);
+
+  Future<QueueItem> enqueue(QueueItem item) {
+    final sc = scope;
+    if (sc == null) throw StateError('Sign in before saving offline work.');
+    return queue.add(item, sc);
+  }
 
   Future<void> start() async {
     await api.load();
@@ -64,8 +74,13 @@ class AppState extends ChangeNotifier {
   Future<void> signedIn(Map<String, dynamic> data) async {
     await api.setToken(data['token'] as String);
     me = data;
+    sessionExpired = false;
     final ms = data['memberships'] as List;
-    if (ms.isNotEmpty) await api.save(newOrg: ms.first['organization']['slug'] as String);
+    if (ms.isNotEmpty) {
+      final keep = ms.any((m) => m['organization']['slug'] == api.org);
+      await api.save(newOrg: keep ? api.org : ms.first['organization']['slug'] as String);
+    }
+    await refreshCount();
     notifyListeners();
   }
 
@@ -79,13 +94,23 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> refreshCount() async {
-    unsent = (await queue.unsent()).length;
+    final sc = scope;
+    unsent = sc == null ? 0 : (await queue.unsent(sc)).length;
     notifyListeners();
   }
 
   Future<String> sync() async {
-    if (me == null) return 'Sign in to sync.';
-    final r = await syncer.flush();
+    final sc = scope;
+    if (sc == null) return 'Sign in to sync.';
+    final r = await syncer.flush(sc);
+    if (syncer.needsSignIn) {
+      // Token expired: keep every item and ask the same user to sign in again; nothing is reassigned.
+      sessionExpired = true;
+      await api.setToken(null);
+      me = null;
+      notifyListeners();
+      return 'Your session expired. Sign in again; your saved items are kept.';
+    }
     await refreshCount();
     return r.failed == 0 ? (r.synced == 0 ? 'Nothing to sync.' : 'Synced ${r.synced} item(s).') : 'Synced ${r.synced}, ${r.failed} still waiting.';
   }

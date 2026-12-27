@@ -5,12 +5,12 @@ from statistics import median
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
-from rest_framework import serializers
+from rest_framework import exceptions, serializers
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from apps.core.audit import record
-from apps.core.permissions import OrgScopedViewSet, require
+from apps.core.permissions import OrgScopedViewSet, has_capability, require
 from apps.core.serializers import OrgSerializer
 from apps.operations.models import EmissionFactor, Indicator, Reading
 
@@ -79,10 +79,20 @@ class FuelLogSerializer(OrgSerializer):
         log.flags = flags
         code = {"diesel": "ENV.FUEL.DIESEL", "petrol": "ENV.FUEL.PETROL"}.get(log.vehicle.fuel)
         indicator = Indicator.objects.filter(organization=log.organization, code=code).first() if code else None
+        fields = dict(site=log.vehicle.office, indicator=indicator, period_start=log.date, period_end=log.date, value=log.litres, unit="L",
+                      cost=log.cost, evidence=log.evidence, notes=f"Fleet fuel log, vehicle {log.vehicle.registration}")
         if indicator and log.reading_id is None:
-            log.reading = Reading.objects.create(organization=log.organization, created_by=log.created_by, site=log.vehicle.office, indicator=indicator,
-                                                 period_start=log.date, period_end=log.date, value=log.litres, unit="L", cost=log.cost, quality="measured",
-                                                 status="confirmed", source="manual", evidence=log.evidence, notes=f"Fleet fuel log, vehicle {log.vehicle.registration}")
+            log.reading = Reading.objects.create(organization=log.organization, created_by=log.created_by, quality="measured", status="confirmed",
+                                                 source="manual", **fields)
+        elif indicator and log.reading_id:
+            # Keep the linked reading in step with the log. An edit invalidates any earlier verification.
+            r = log.reading
+            changed = any(getattr(r, k) != v for k, v in fields.items())
+            for k, v in fields.items():
+                setattr(r, k, v)
+            if changed and r.status == "verified":
+                r.status, r.verified_by = "confirmed", None
+            r.save()
         log.save()
         return log
 
@@ -118,6 +128,25 @@ class FuelLogViewSet(OrgScopedViewSet):
         obj = serializer.save(organization=self.org, created_by=self.request.user)
         record(self.request, "fuel_log.create", obj, {"flags": obj.flags})
 
+    def _check_owner(self, log):
+        if log.created_by_id != self.request.user.id and not has_capability(self.membership, "fleet.manage"):
+            raise exceptions.PermissionDenied("Only the person who logged it or a fleet manager can change this fuel log.")
+
+    def perform_update(self, serializer):
+        self._check_owner(serializer.instance)
+        vehicle = serializer.validated_data.get("vehicle", serializer.instance.vehicle)
+        self.check_site_in_scope(vehicle.office)
+        super().perform_update(serializer)
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        self._check_owner(instance)
+        reading = instance.reading
+        record(self.request, "fuel_log.delete", instance, {"litres": str(instance.litres), "reading": reading.pk if reading else None})
+        instance.delete()
+        if reading is not None:
+            reading.delete()  # Otherwise the litres would stay in the emissions inventory.
+
 
 @api_view(["GET"])
 def summary(request):
@@ -131,7 +160,7 @@ def summary(request):
         routes = routes.filter(office__path__startswith=m.scope_site.path)
     factors = {f.activity: float(f.factor) for f in EmissionFactor.objects.filter(organization=org)}
     rows = []
-    for v in vehicles.select_related("office"):
+    for v in vehicles.select_related("office").order_by("registration", "id"):
         logs = FuelLog.objects.filter(vehicle=v, date__gte=since)
         litres = float(logs.aggregate(s=Sum("litres"))["s"] or 0)
         km = sum(f.km_since_last or 0 for f in logs)
@@ -140,7 +169,7 @@ def summary(request):
                      "litres": litres, "km": km, "km_per_litre": round(km / litres, 2) if litres and km else None, "cost": cost,
                      "cost_per_km": round(cost / km, 2) if km else None, "kg_co2": round(litres * factors.get(v.fuel, 0), 1),
                      "flags": sum(len(f.flags) for f in logs)})
-    route_rows = RouteSerializer(routes.select_related("office"), many=True, context={"organization": org}).data
+    route_rows = RouteSerializer(routes.select_related("office").order_by("office__path", "name"), many=True, context={"organization": org}).data
     return Response({"vehicles": rows, "routes": route_rows,
                      "totals": {"litres": sum(r["litres"] for r in rows), "km": sum(r["km"] for r in rows), "kg_co2": round(sum(r["kg_co2"] for r in rows), 1),
                                 "essential_rural_routes": sum(1 for r in routes if r.rural and r.essential)},

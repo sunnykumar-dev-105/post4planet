@@ -11,7 +11,7 @@ import {
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
-import { flush, queue, subscribe, type QueueItem } from "../lib/offline";
+import { claimUnowned, flush, queue, subscribe, unclaimed, type QueueItem } from "../lib/offline";
 import { ago } from "../lib/format";
 import { CommandPalette } from "./CommandPalette";
 import { Assistant } from "./Assistant";
@@ -48,12 +48,16 @@ export function allowed(item: NavItem, can: (c: string) => boolean) {
 
 function useQueueState() {
   const [items, setItems] = useState<QueueItem[]>([]);
+  const [legacy, setLegacy] = useState(0);
   useEffect(() => {
-    const load = () => queue().then(setItems).catch(() => setItems([]));
+    const load = () => {
+      queue().then(setItems).catch(() => setItems([]));
+      unclaimed().then(setLegacy).catch(() => setLegacy(0));
+    };
     load();
     return subscribe(load) as unknown as () => void;
   }, []);
-  return items;
+  return { items, legacy };
 }
 
 function useOnline() {
@@ -75,11 +79,11 @@ function useOnline() {
 }
 
 function SyncIndicator() {
-  const items = useQueueState();
+  const { items, legacy } = useQueueState();
   const online = useOnline();
   const qc = useQueryClient();
   const pending = items.filter((i) => i.status !== "synced");
-  if (online && !pending.length) return null;
+  if (online && !pending.length && !legacy) return null;
   return (
     <Popover.Root>
       <Popover.Trigger aria-label={online ? `${pending.length} to sync` : "Offline"} className={cx("inline-flex items-center gap-1.5 rounded-xl px-2.5 h-9 text-[13px] font-medium", online ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-mist-200 text-mist-800 dark:bg-mist-800 dark:text-mist-100")}>
@@ -101,6 +105,12 @@ function SyncIndicator() {
             ))}
             {!pending.length && <li className="text-muted">Nothing waiting.</li>}
           </ul>
+          {legacy > 0 && (
+            <div className="mt-3 rounded-xl border border-line p-3 text-[13px]">
+              {legacy} item(s) were saved on this device by an earlier version without an owner. They are not sent unless you confirm they are yours.
+              <button className="mt-2 block underline" onClick={() => claimUnowned().then(() => flush())}>They are mine · send them</button>
+            </div>
+          )}
           {online && pending.length > 0 && (
             <button className="mt-3 w-full rounded-xl bg-[var(--brand)] text-[var(--brand-ink)] h-9 text-sm font-medium" onClick={async () => { await flush(); qc.invalidateQueries(); }}>
               Sync now

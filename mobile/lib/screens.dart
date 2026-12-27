@@ -54,6 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Text('Postal Field', style: Theme.of(context).textTheme.headlineMedium),
           const Text('Monthly readings, fuel logs, bills, inspections and field issues, even without a signal.'),
           const SizedBox(height: 24),
+          if (AppScope.of(context).sessionExpired) const Card(child: ListTile(leading: Icon(Icons.lock_clock), title: Text('Your session expired. Sign in again; items saved on this phone are kept and sent only for your account.'))),
           TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
           const SizedBox(height: 12),
           TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password')),
@@ -194,9 +195,9 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
     final photoId = OfflineQueue.newId();
     final payload = {'category': category, 'site': site, 'title': title.text.trim(), 'description': details.text.trim(), 'evidence_refs': photo != null ? [photoId] : []};
     if (photo != null) {
-      await s.queue.add(QueueItem(clientUuid: photoId, kind: 'evidence', label: 'Photo: ${title.text}', payload: const {}, filePath: photo!.path, fileFields: {'kind': 'issue_photo', 'site': '$site'}));
+      await s.enqueue(QueueItem(clientUuid: photoId, kind: 'evidence', label: 'Photo: ${title.text}', payload: const {}, filePath: photo!.path, fileFields: {'kind': 'issue_photo', 'site': '$site'}));
     }
-    await s.queue.add(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'issue', label: 'Issue: ${title.text}', payload: payload));
+    await s.enqueue(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'issue', label: 'Issue: ${title.text}', payload: payload));
     final msg = await s.sync();
     if (!mounted) return;
     setState(() {
@@ -271,7 +272,7 @@ class _CaptureScreenState extends State<CaptureScreen> {
         onPressed: photo == null
             ? null
             : () async {
-                await s.queue.add(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'evidence', label: kinds[kind]!, payload: const {}, filePath: photo!.path, fileFields: {'kind': kind}));
+                await s.enqueue(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'evidence', label: kinds[kind]!, payload: const {}, filePath: photo!.path, fileFields: {'kind': kind}));
                 final msg = await s.sync();
                 if (!context.mounted) return;
                 setState(() => photo = null);
@@ -334,9 +335,9 @@ class _FuelLogScreenState extends State<FuelLogScreen> {
     String? photoId;
     if (receipt != null) {
       photoId = OfflineQueue.newId();
-      await s.queue.add(QueueItem(clientUuid: photoId, kind: 'evidence', label: 'Fuel receipt $iso', payload: const {}, filePath: receipt!.path, fileFields: const {'kind': 'fuel_receipt'}));
+      await s.enqueue(QueueItem(clientUuid: photoId, kind: 'evidence', label: 'Fuel receipt $iso', payload: const {}, filePath: receipt!.path, fileFields: const {'kind': 'fuel_receipt'}));
     }
-    await s.queue.add(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'fuel_log', label: 'Fuel ${litres.text} L · $iso', payload: {
+    await s.enqueue(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'fuel_log', label: 'Fuel ${litres.text} L · $iso', payload: {
       'vehicle': vehicle, 'date': iso, 'litres': litres.text.trim(),
       if (odometer.text.trim().isNotEmpty) 'odometer_km': int.tryParse(odometer.text.trim()),
       if (amount.text.trim().isNotEmpty) 'cost': amount.text.trim(),
@@ -547,7 +548,7 @@ class AssetScreen extends StatelessWidget {
           const SizedBox(height: 8),
           FilledButton(onPressed: () async {
             if (note.text.trim().isEmpty) return;
-            await s.queue.add(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'maintenance', label: 'Maintenance: ${asset['name']}',
+            await s.enqueue(QueueItem(clientUuid: OfflineQueue.newId(), kind: 'maintenance', label: 'Maintenance: ${asset['name']}',
                 payload: {'asset': asset['id'], 'date': DateTime.now().toIso8601String().substring(0, 10), 'kind': 'preventive', 'description': note.text.trim()}));
             final msg = await s.sync();
             if (context.mounted) toast(context, msg);
@@ -568,10 +569,14 @@ class _QueueTabState extends State<QueueTab> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    return FutureBuilder<List<QueueItem>>(
-      future: s.queue.all(),
+    final sc = s.scope;
+    if (sc == null) return const Center(child: Text('Sign in to see items saved on this phone.'));
+    return FutureBuilder<(List<QueueItem>, int, int)>(
+      future: (() async => (await s.queue.all(sc), await s.queue.heldForOthers(sc), await s.queue.unclaimedCount()))(),
       builder: (c, snap) {
-        final items = snap.data ?? [];
+        final items = snap.data?.$1 ?? [];
+        final held = snap.data?.$2 ?? 0;
+        final legacy = snap.data?.$3 ?? 0;
         return ListView(padding: const EdgeInsets.all(16), children: [
           Text(s.online ? 'Items are sent automatically. Retrying never creates duplicates.' : 'You are offline. Everything below is safe on this phone.'),
           const SizedBox(height: 12),
@@ -584,15 +589,26 @@ class _QueueTabState extends State<QueueTab> {
             }, icon: const Icon(Icons.sync), label: const Text('Sync now')),
             const SizedBox(width: 8),
             TextButton(onPressed: () async {
-              await s.queue.clearSynced();
+              await s.queue.clearSynced(sc);
               setState(() {});
             }, child: const Text('Clear sent')),
           ]),
+          if (held > 0) Padding(padding: const EdgeInsets.only(top: 12), child: Text('$held item(s) saved by another account or for another server are kept on this phone. They are sent only when that account signs in.')),
+          if (legacy > 0)
+            Card(child: ListTile(
+              title: Text('$legacy item(s) from an earlier version have no owner'),
+              subtitle: const Text('They are not sent unless you confirm they are yours.'),
+              trailing: TextButton(onPressed: () async {
+                await s.queue.claimUnowned(sc);
+                await s.refreshCount();
+                setState(() {});
+              }, child: const Text('Mine')),
+            )),
           const SizedBox(height: 12),
-          if (items.isEmpty) const Text('Nothing saved on this phone.'),
+          if (items.isEmpty) const Text('Nothing saved on this phone for this account.'),
           for (final i in items.reversed)
             Card(child: ListTile(
-              leading: Icon(i.status == 'synced' ? Icons.cloud_done_outlined : i.status == 'error' || i.status == 'conflict' ? Icons.error_outline : Icons.schedule),
+              leading: Icon(i.status == 'synced' ? Icons.cloud_done_outlined : i.status == 'error' || i.status == 'conflict' || i.status == 'blocked' ? Icons.error_outline : Icons.schedule),
               title: Text(i.label),
               subtitle: Text('${i.status}${i.error != null ? ' · ${i.error}' : ''} · tries ${i.attempts}'),
             )),
