@@ -137,5 +137,18 @@ cmp -s "$WORK/sample.png" "$WORK/down2" || fail "evidence changed after restart"
 ok "database and evidence volume persisted across restart"
 
 check_log second-run.log
+
+# Backup and restore: dump the database, drop it, restore into a fresh database, and use the same records again.
+docker exec "${NAME}-db" pg_dump -U "$NAME" -Fc "$NAME" >"$WORK/backup.dump" || fail "pg_dump"
+[ -s "$WORK/backup.dump" ] || fail "empty database dump"
+docker rm -f "${NAME}-app" >/dev/null
+docker exec "${NAME}-db" psql -q -U "$NAME" -d postgres -c "DROP DATABASE \"$NAME\"" -c "CREATE DATABASE \"$NAME\" OWNER \"$NAME\"" \
+  || fail "drop and recreate database"
+docker exec -i "${NAME}-db" pg_restore -U "$NAME" --no-owner -d "$NAME" <"$WORK/backup.dump" || fail "pg_restore"
+start_app 0
+curl -fsS "${AUTH[@]}" -o "$WORK/down3" "$BASE/api/evidence/$EV/download/" || fail "evidence not available after restore"
+cmp -s "$WORK/sample.png" "$WORK/down3" || fail "evidence changed after restore"
+check_log after-restore.log
+ok "pg_dump / pg_restore round trip keeps records, tokens and files usable"
 ok "no tracebacks in application log"
 echo "PASS: container integration"

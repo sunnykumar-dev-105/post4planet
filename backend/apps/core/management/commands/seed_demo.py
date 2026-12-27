@@ -404,7 +404,10 @@ class Command(BaseCommand):
 
         today = timezone.localdate()
         last = today.replace(day=1) - timedelta(days=1)
-        client = APIClient()
+        # Seed uploads go through the real API. Use a host the deployment accepts, so this also works when
+        # ALLOWED_HOSTS does not include Django's default "testserver".
+        hosts = [h.lstrip(".") for h in settings.ALLOWED_HOSTS if h and h != "*"]
+        client = APIClient(HTTP_HOST=hosts[0] if hosts else "localhost")
         mgr, aud = self.u["office_manager"], self.u["auditor"]
         bill = ["SAMPLE POWER UTILITY - FICTIONAL", "Consumer No: 5520098811", f"Billing Period: {last.replace(day=1):%d-%m-%Y} to {last:%d-%m-%Y}",
                 "Units Consumed: 4,180 kWh", "Amount Payable: Rs 35,530.00"]
