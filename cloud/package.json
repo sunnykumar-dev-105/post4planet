@@ -1,0 +1,15 @@
+{
+  "name": "post4planet-cloud-db",
+  "private": true,
+  "type": "module",
+  "description": "Supabase migrations and database tests for the Post4Planet cloud edition",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"supabase/tests/*.test.mjs\"",
+    "bundle": "node supabase/bundle.mjs",
+    "test:mutations": "node supabase/tests/mutations.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "pg": "^8.16.0"
+  }
+}

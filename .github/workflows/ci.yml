@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: { branches: [main] }
+  push: { branches: [main, "dev/**"] }
   pull_request:
 permissions: { contents: read }
 concurrency:
@@ -73,6 +73,51 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: playwright-report, path: web/playwright-report, retention-days: 14 }
+  cloud-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: cloud } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: cloud/package-lock.json }
+      - run: npm ci
+      - name: RLS and workflow tests (PostgreSQL 17)
+        run: npm test
+        env: { PG_URL: "postgres://postgres:ci@localhost:5432/postgres" }
+      - name: RLS and workflow tests (PGlite)
+        run: npm test
+      - name: Weakened protections are caught
+        run: npm run test:mutations
+      - name: SQL Editor bundle builds
+        run: npm run bundle
+  cloud-app:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: cloud/app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: cloud/app/package-lock.json }
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Unit tests (study reproduction, planner, scoping and demo rules)
+        run: npm test
+      - run: npm run build
+      - name: Pages package (website + app)
+        run: node ../pages/build.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Browser journeys at three viewports (axe, overflow, OCR, offline)
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: cloud-app-test-results, path: cloud/app/test-results, retention-days: 14 }
   docker:
     runs-on: ubuntu-latest
     steps:
