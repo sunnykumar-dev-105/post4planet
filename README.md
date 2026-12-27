@@ -6,6 +6,10 @@
 
 **Project website:** https://post4planet.pages.dev/ — research summary, findings, screenshots and status. `https://post4planet.pages.dev/app/` is reserved for the working application and currently explains its status; it is not yet a live application. Sister project: [IITF Campus](https://iitf-campus.pages.dev/).
 
+## Cloud edition (v0.3 preview)
+
+A network-first web app for free hosting lives in `cloud/` and is served at https://post4planet.pages.dev/app/ once uploaded. Its public form is a fictional demo that runs in your browser; a Supabase workspace appears only after an administrator connects one. See [CLOUD.md](CLOUD.md).
+
 ![Network Command Centre](docs/screenshots/01-network-command-centre.png)
 
 ## What it does

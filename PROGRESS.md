@@ -2,6 +2,19 @@
 
 Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, partly verified · ⛔ blocked on external action.
 
+## Cloud edition (28 December 2026)
+
+| Area | Status | Evidence |
+|---|---|---|
+| Supabase schema, RLS, workflows | ✅ tested | 21 DB tests on PGlite and PostgreSQL 17, 10 mutations caught: https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52158588900 |
+| Network-first web app at `/app/` with demo backend | ✅ tested | 33 unit tests, 33 browser journeys at 3 viewports in CI |
+| Packaged for Cloudflare Pages | ✅ built | `cloud/pages/out` (not committed) |
+| Uploaded to https://post4planet.pages.dev | ⛔ owner | re-upload `cloud/pages/out` (CLOUD.md step 4) |
+| Database applied to Supabase project cytqdtddprnxsmxdpejw | ⛔ owner | CLOUD.md step 1 |
+| Cloud sign-in against the real project | ⏳ unverified | needs steps 1–3 |
+| Flutter field redesign (Phase 4) | ⏳ pending | |
+| Physical-device testing | ⏳ pending | needs hardware |
+
 ## Release hardening (27 December 2026)
 
 | Area | Status | Evidence |

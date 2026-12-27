@@ -1,5 +1,9 @@
 # Test report — Post4Planet
 
+## Cloud edition (28 December 2026, commit 15cebde)
+
+CI run: https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52158588900 — all jobs green, including `cloud-db` (PGlite and PostgreSQL 17, 21 tests; 10 mutations caught) and `cloud-app` (typecheck, 33 unit tests, build, Pages package, 33 Playwright journeys at phone, tablet and desktop widths with axe and real in-browser OCR). Not covered: the real Supabase project (not yet configured), physical devices.
+
 Environment: Windows 11, Python 3.14.7, Node 24.15, Flutter 3.24.5, Chromium (Playwright). Runs on 27 December 2026; all numbers are from actual runs.
 
 ## Release hardening run (27 December 2026) — current

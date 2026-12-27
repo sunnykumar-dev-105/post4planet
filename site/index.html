@@ -193,7 +193,7 @@
     <div class="rail"><span class="n">04</span>System</div>
     <div>
       <h2>Architecture and functions</h2>
-      <p class="intro">Release v0.2.0 is the reference edition: Django REST API, React PWA and a Flutter field app. A network-centred redesign on free hosting is in progress; see <a href="/app/">App</a>.</p>
+      <p class="intro">Release v0.2.0 is the reference edition: Django REST API, React PWA and a Flutter field app. The network-centred cloud edition is at <a href="/app/">/app/</a>: a fictional demo network runs entirely in your browser and keeps working offline. A cloud workspace (Supabase) appears only after an administrator connects one.</p>
       <div class="stack">
         <div class="hd"><b>Clients</b>React PWA (map, BRSR studio, decisions) and Flutter field app</div>
         <div class="hd"><b>API</b>Django REST, organisation-scoped, capability-based roles</div>
@@ -250,9 +250,10 @@
           <li>Container image checked against PostgreSQL: migrations, sign-in, evidence persistence, backup and restore.</li>
           <li>Field app on an <strong>Android emulator</strong>: offline start, outage report, reconnect, single sync.</li>
           <li>UI audited at desktop, tablet and phone widths across roles.</li>
+          <li>Cloud edition: browser journeys at three widths (accessibility, in-browser OCR, offline) and jurisdiction-scoped access-control tests on PostgreSQL 17 in CI.</li>
         </ul></div>
         <div class="panel risk"><h3>Not yet</h3><ul class="list">
-          <li>No public live application. <a href="/app/">/app</a> explains the status.</li>
+          <li>No public cloud workspace with real users: <a href="/app/">/app/</a> runs a fictional demo in your browser only.</li>
           <li>No physical-device testing of camera or QR.</li>
           <li>No public Android download (signed release pending).</li>
           <li>No real postal data, users or field trial.</li>
