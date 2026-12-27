@@ -2,7 +2,13 @@
 
 **Intelligent Sustainable Postal Network Platform** — evidence-aware, service-preserving sustainability decisions for distributed postal networks.
 
-> Independent research and engineering extension of the team project for **SIH1754**, *A Digital BRSR Platform for India Post Network* (Smart India Hackathon 2024; winning team Mini Juris 2.0, RGIPT — see [docs/SOURCES.md](docs/SOURCES.md)). This repository is a new implementation. It is **not** an India Post product, is not endorsed by any government body, and has **not** been validated in a real postal network. BRSR features are *BRSR-adapted research software*, not an official filing or certified compliance system.
+> The original Mini Juris 2.0 team won Smart India Hackathon 2024 for **SIH1754**, the digital BRSR challenge. [Team project](https://github.com/sunnykumar-dev-105/mobile_computing). The new research uses fictional offices. It is independent of India Post and carries no regulatory certification.
+
+[**Project website**](https://post4planet.pages.dev/) · [Interactive case study](https://sunnykumar-dev-105.github.io/#post) · [Research and results](RESEARCH.md) · [Test report](TEST_REPORT.md)
+
+**Sunny Kumar** · Independent research and engineering, 2026. The website presents the research and product screens. Web and mobile development continues separately.
+
+**Try this question.** Which services become impossible to protect when the budget falls below ₹185,000? [Test the funding limit](https://sunnykumar-dev-105.github.io/#post) in the five-office scenario.
 
 ![Network Command Centre](docs/screenshots/01-network-command-centre.png)
 
