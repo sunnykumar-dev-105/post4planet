@@ -12,7 +12,8 @@ Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, 
 | Uploaded to https://post4planet.pages.dev | ⛔ owner | re-upload `cloud/pages/out` (CLOUD.md step 4) |
 | Database applied to Supabase project cytqdtddprnxsmxdpejw | ⛔ owner | CLOUD.md step 1 |
 | Cloud sign-in against the real project | ⏳ unverified | needs steps 1–3 |
-| Flutter field redesign (Phase 4) | ⏳ pending | |
+| Flutter field app, cloud edition (Phase 4) | ✅ tested | 38 flutter tests (widget journeys against a Supabase stand-in), analyze clean, debug APK builds; see CLOUD.md#field-app-flutter-cloud-edition |
+| Field app on an emulator or phone | ⏳ unverified | camera, QR, ML Kit OCR, real sign-in |
 | Physical-device testing | ⏳ pending | needs hardware |
 
 ## Release hardening (27 December 2026)

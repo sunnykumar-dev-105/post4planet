@@ -30,7 +30,7 @@ Collect office evidence → check it → compare offices fairly → plan within 
 | Service Protection · Network Decision Studio | Public-service floors (hours, rural access, essential services, reliability, accessibility) enforced by a CP-SAT planner with explanations, sensitivity and infeasibility diagnosis |
 | Projects & Tasks · Impact Centre · Research Lab · Reporting · Administration | Delivery, observed outcomes kept separate from projections, reproducible experiments, reports, roles and jurisdictions |
 
-The **Postal Field** Flutter app gives field staff and office managers fuel logging, bill and meter capture, field issue reporting, repair work orders, QR asset lookup and the monthly checklist, all with an SQLite offline queue.
+The **Postal Field** Flutter app gives field staff and office managers fuel logging, bill and meter capture, field issue reporting, repair work orders, QR asset lookup and the monthly checklist, all with an SQLite offline queue. It now opens in the cloud edition (office-first inside your jurisdiction: weekly service reports, disruptions, fuel fills with receipt reading; see [CLOUD.md](CLOUD.md#field-app-flutter-cloud-edition)).
 
 ## Try it locally
 
@@ -51,7 +51,7 @@ Pick a role under **Explore the sample network** on the sign-in page. Every offi
 | Original research unit tests (`python -m unittest discover -s tests`) | 5 passed |
 | Web unit (Vitest) | 14 passed |
 | End-to-end (Playwright, desktop + mobile) | 10 passed |
-| Flutter (`flutter test`) | 10 passed; debug APK builds |
+| Flutter (`flutter test`) | 38 passed; debug APK builds |
 | GitHub Actions (PostgreSQL, research verifier, e2e, container integration, Flutter) | all jobs green |
 | Research reproduction | 25/25 reference checks match |
 

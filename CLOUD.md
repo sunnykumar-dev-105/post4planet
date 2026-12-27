@@ -29,6 +29,19 @@ Access model: every membership has a jurisdiction (whole network, circle, region
 
 Without step 3 the uploaded app is demo-only and says so on its start screen.
 
+## Field app (Flutter, cloud edition)
+
+`mobile/` now opens in the cloud edition by default; the self-hosted server edition is still available from the sign-in screen ("Use a self-hosted server instead") and is unchanged.
+
+- **Flow** — office-first inside a jurisdiction: **Offices** lists the offices in your scope for last week, disrupted first, then report due, then reported; an office leads to the weekly service report (empty = missing, never zero) and disruption reports with a photo. **Fleet** (roles with `fuel.log`) lists vehicles in scope, scans vehicle or office tags (plain label/code, optionally `P4P:` prefixed) and records fuel fills with on-device receipt reading; **Capture** uploads bills and meter photos with unconfirmed suggestions; **Sync** shows the outbox.
+- **Look** — navy and copper console, status bar on each office card, jurisdiction shown under every title.
+- **Cloud client** — plain HTTPS to Supabase Auth, PostgREST and Storage (`lib/cloud/cloud_api.dart`); no SDK. Only a publishable key is accepted: the sign-in screen refuses `sb_secret_…` keys and JWTs whose role is not `anon`, and only `https://<ref>.supabase.co` addresses. The session lives in the platform keystore and is discarded if it belongs to another project. Tokens refresh before expiry and once on a 401.
+- **Offline** — the existing scoped SQLite queue (user, workspace, project) holds service_reports, disruptions, fuel_logs, evidence. Photos are copied into the app's folder, checked (JPEG/PNG/WebP/PDF, 5 MB) and hashed; they are uploaded first, then their evidence row, then the record that points to them. Every insert carries its client id with `on_conflict=id` + `resolution=ignore-duplicates`, so a retry after a lost reply is a no-op. Refusals are kept with the server's reason; unique-constraint conflicts are shown as "already recorded" and not retried.
+- **OCR** — Google ML Kit text recognition (Latin model, on the phone; free, no network call for recognition). Suggestions use the same patterns as the web app, are copied into the form only when the person taps "Copy into the form", require a "I checked…" tick, and are stored in `evidence.ocr` as unconfirmed. Confirmation and independent verification stay in the web app.
+- **Roles** — tabs follow a mirror of `app.role_capabilities` for convenience only; the database decides every write.
+- **Build with a workspace preset** (both values are public): `flutter build apk --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_…`. Without them the person types both on the sign-in screen.
+- **Not verified**: no physical phone and no emulator run of the cloud edition yet (camera, QR scanning, ML Kit and real Supabase sign-in are untested on a device). The debug APK builds; no signed release exists. There is no on-phone demo workspace; the fictional demo is the web app.
+
 ## Free-tier limits (checked 27 December 2026 on the providers' pricing pages)
 
 | Service | Limit that matters | What happens |
@@ -46,7 +59,7 @@ The app also limits itself: per-workspace evidence quota, 5 MB files (photos are
 - No background jobs: overdue escalation and retention purges from the Django edition are not in the cloud edition.
 - Optimality is not re-proved by the server; the Django/OR-Tools edition remains the reference solver.
 - Seeded demo evidence records have no files; the demo cannot share data between browsers (export/import a JSON file instead).
-- Not tested on a physical phone or camera; browser journeys run in Chromium emulation only.
+- Not tested on a physical phone or camera; browser journeys run in Chromium emulation only; Flutter journeys run as widget tests against a stand-in server.
 - The BRSR-adapted indicators (Post4Planet) are not the official BRSR format and are not assured.
 
 ## Tests
@@ -56,4 +69,5 @@ The app also limits itself: per-workspace evidence quota, 5 MB files (photos are
 | Database: RLS, cross-organisation and cross-jurisdiction negatives, workflows | 21 | `cloud/supabase/tests` — PGlite locally; PGlite **and PostgreSQL 17** in CI |
 | Mutation checks (weakened policies/guards must fail the suite) | 10 | `npm run test:mutations` |
 | App unit tests | 33 | `cloud/app` vitest |
+| Flutter field app (unit, sync against an in-memory Supabase stand-in, widget journeys) | 38 | `mobile/test` (includes the 10 existing queue tests) |
 | Browser journeys (axe, overflow, real in-browser OCR, offline, deep links) at phone, tablet, desktop | 33 | `cloud/app/e2e`, against the packaged folder via `cloud/pages/serve.mjs` |

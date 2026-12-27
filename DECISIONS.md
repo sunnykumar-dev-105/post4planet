@@ -6,6 +6,8 @@
 - **Demo in the browser, not a public shared workspace.** A shared public database would invite abuse and anonymous admin actions. The demo mirrors the SQL rules in IndexedDB and is tested against the same scenarios.
 - **Exact solver in the browser, exact check on the server.** Postgres cannot run CP-SAT on the free tier; the server re-evaluates the submitted selection on a hashed snapshot and records optimality only as the solver's claim.
 - **Explicit Pages rewrites.** Pages applies `_redirects` even when a file exists, so client routes are listed one by one (parametric routes become a splat under their own prefix).
+- **Field app talks to Supabase over plain HTTPS.** A small client (Auth, PostgREST, Storage) keeps the dependency list short, makes every request testable with a mock client and makes it obvious that only the publishable key is involved. The phone refuses secret and service-role keys outright.
+- **On-device OCR on the phone.** ML Kit's Latin model runs on the device at no cost; like the web, its output is a suggestion copied only on request and confirmed by a person, then verified by someone else on the web.
 - **Self-hosted OCR.** tesseract.js and its model are served from the same origin so no image goes to a third party; results are suggestions a person must confirm.
 
 1. **Reuse the IITF Campus core with attribution.** Tenancy, evidence, optimizer, delivery and sync were written once and adapted here, with a clear statement in the README. Each product has its own domain modules, datasets, hypotheses and tests.

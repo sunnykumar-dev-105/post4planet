@@ -52,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Icon(Icons.markunread_mailbox_outlined, size: 48, color: Theme.of(context).colorScheme.secondary),
           const SizedBox(height: 12),
           Text('Postal Field', style: Theme.of(context).textTheme.headlineMedium),
-          const Text('Monthly readings, fuel logs, bills, inspections and field issues, even without a signal.'),
+          const Text('Server edition: monthly readings, fuel logs, bills, inspections and field issues from a self-hosted Post4Planet server, even without a signal.'),
           const SizedBox(height: 24),
           if (AppScope.of(context).sessionExpired) const Card(child: ListTile(leading: Icon(Icons.lock_clock), title: Text('Your session expired. Sign in again; items saved on this phone are kept and sent only for your account.'))),
           TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
@@ -70,6 +70,10 @@ class _LoginScreenState extends State<LoginScreen> {
             for (final r in const [['field_staff', 'Field staff'], ['office_manager', 'Office manager'], ['maintenance', 'Maintenance'], ['divisional_officer', 'Divisional officer']])
               OutlinedButton(onPressed: busy ? null : () => _run((api) => api.post('/auth/demo/', {'role': r[0], 'mode': 'token'})), child: Text(r[1])),
           ]),
+          if (AppScope.of(context).onCloudEdition != null) ...[
+            const SizedBox(height: 24),
+            TextButton(onPressed: AppScope.of(context).onCloudEdition, child: const Text('Use a cloud workspace instead')),
+          ],
         ]),
       ),
     );
