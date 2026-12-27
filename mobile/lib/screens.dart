@@ -184,7 +184,13 @@ class _ReportIssueScreenState extends State<ReportIssueScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (sites.isEmpty) {
-      AppScope.of(context).api.get('/sites/?page_size=500').then((d) => setState(() => sites = Api.results(d))).catchError((_) {});
+      final s = AppScope.of(context);
+      s.cachedSites().then((cached) {
+        if (mounted && sites.isEmpty && cached.isNotEmpty) setState(() => sites = cached);
+        return s.refreshSites();
+      }).then((fresh) {
+        if (mounted && fresh.isNotEmpty) setState(() => sites = fresh);
+      });
     }
   }
 

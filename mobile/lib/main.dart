@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
 import 'queue.dart';
@@ -57,8 +59,16 @@ class AppState extends ChangeNotifier {
     if (api.token != null) {
       try {
         me = await api.get('/auth/me/') as Map<String, dynamic>?;
+        await _rememberProfile();
+        unawaited(refreshSites());
       } on ApiException catch (e) {
-        if (!e.offline) await api.setToken(null);
+        if (e.offline) {
+          // Opening the app without signal keeps the signed-in person, so offline work can still be saved for them.
+          me = await _cachedProfile();
+        } else {
+          await api.setToken(null);
+          await _forgetProfile();
+        }
       }
     }
     _sub = Connectivity().onConnectivityChanged.listen((r) {
@@ -75,6 +85,7 @@ class AppState extends ChangeNotifier {
     await api.setToken(data['token'] as String);
     me = data;
     sessionExpired = false;
+    await _rememberProfile();
     final ms = data['memberships'] as List;
     if (ms.isNotEmpty) {
       final keep = ms.any((m) => m['organization']['slug'] == api.org);
@@ -82,13 +93,51 @@ class AppState extends ChangeNotifier {
     }
     await refreshCount();
     notifyListeners();
+    unawaited(refreshSites());
   }
+
+  /// Places for the report form, cached per server, organisation and user so reporting works offline.
+  String? get _sitesKey => scope == null ? null : 'sites|${scope!.server}|${scope!.org}|${scope!.user}';
+
+  Future<List<dynamic>> cachedSites() async {
+    final key = _sitesKey;
+    if (key == null) return [];
+    final raw = (await SharedPreferences.getInstance()).getString(key);
+    return raw == null ? [] : jsonDecode(raw) as List<dynamic>;
+  }
+
+  Future<List<dynamic>> refreshSites() async {
+    final key = _sitesKey;
+    if (key == null) return [];
+    try {
+      final list = Api.results(await api.get('/sites/?page_size=500'));
+      await (await SharedPreferences.getInstance()).setString(key, jsonEncode(list));
+      return list;
+    } catch (_) {
+      return cachedSites();
+    }
+  }
+
+  String get _profileKey => 'profile|${api.baseUrl}';
+
+  Future<void> _rememberProfile() async {
+    if (me == null) return;
+    await (await SharedPreferences.getInstance()).setString(_profileKey, jsonEncode(me));
+  }
+
+  Future<Map<String, dynamic>?> _cachedProfile() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_profileKey);
+    return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+  }
+
+  Future<void> _forgetProfile() async => (await SharedPreferences.getInstance()).remove(_profileKey);
 
   Future<void> signOut() async {
     try {
       await api.post('/auth/logout/');
     } catch (_) {}
     await api.setToken(null);
+    await _forgetProfile();
     me = null;
     notifyListeners();
   }
@@ -107,6 +156,7 @@ class AppState extends ChangeNotifier {
       // Token expired: keep every item and ask the same user to sign in again; nothing is reassigned.
       sessionExpired = true;
       await api.setToken(null);
+      await _forgetProfile();
       me = null;
       notifyListeners();
       return 'Your session expired. Sign in again; your saved items are kept.';
