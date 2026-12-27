@@ -201,6 +201,12 @@ class EvidenceViewSet(OrgScopedViewSet):
         if site is None:
             raise exceptions.ValidationError({"site": "Choose the site this evidence belongs to."})
         self.check_site_in_scope(site)
+        meter_id = str(request.data.get("meter") or "")
+        if meter_id:
+            meter = Meter.objects.filter(organization=self.org, pk=meter_id).select_related("site").first() if meter_id.isdigit() else None
+            if meter is None:
+                raise exceptions.ValidationError({"meter": "Unknown meter."})
+            self.check_site_in_scope(meter.site)
         ev.site = site
         existing = {f.key: f for f in ev.fields.all()}
         for key, label, unit, _ in pipeline.FIELD_SPECS.get(ev.kind, []):

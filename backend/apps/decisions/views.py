@@ -32,6 +32,44 @@ def jsonable(obj):
     return obj
 
 
+WEIGHT_KEYS = {"npv", "npv_downside", "energy", "carbon", "water", "social", "governance", "min_cost"}
+
+
+def _finite(v, what):
+    try:
+        d = Decimal(str(v))
+    except Exception as exc:  # noqa: BLE001
+        raise serializers.ValidationError(f"{what} must be a number.") from exc
+    if not d.is_finite():
+        raise serializers.ValidationError(f"{what} must be a finite number.")
+    return d
+
+
+def _for_field(field, fn, *args):
+    """Run a validator and attach its message to `field` so the form highlights the right input."""
+    try:
+        return fn(*args)
+    except serializers.ValidationError as exc:
+        raise serializers.ValidationError({field: exc.detail}) from exc
+
+
+def _year_amounts(value, what, horizon=60):
+    """{year_index: non-negative amount}, with year indices 0..horizon."""
+    if value in (None, ""):
+        return {}
+    if not isinstance(value, dict):
+        raise serializers.ValidationError(f"{what} must map year numbers to amounts.")
+    out = {}
+    for k, v in value.items():
+        if not str(k).isdigit() or int(k) > horizon:
+            raise serializers.ValidationError(f"{what}: year '{k}' must be a whole number from 0 to {horizon}.")
+        d = _finite(v, f"{what} for year {k}")
+        if d < 0:
+            raise serializers.ValidationError(f"{what} for year {k} cannot be negative.")
+        out[str(int(k))] = str(d)
+    return out
+
+
 class ServiceRequirementSerializer(OrgSerializer):
     status = serializers.CharField(read_only=True)
     site_name = serializers.CharField(source="site.name", default=None, read_only=True)
@@ -65,6 +103,29 @@ class CandidateSerializer(OrgSerializer):
     def validate(self, attrs):
         if attrs.get("mandatory") and attrs.get("locked_out"):
             raise serializers.ValidationError("A project cannot be both mandatory and locked out.")
+        for name in ("capital_cost", "annual_om", "staff_hours"):
+            v = attrs.get(name)
+            if v is not None and v < 0:
+                raise serializers.ValidationError({name: "Cannot be negative."})
+        if attrs.get("lifetime_years") is not None and not (1 <= attrs["lifetime_years"] <= 60):
+            raise serializers.ValidationError({"lifetime_years": "Use a lifetime between 1 and 60 years."})
+        for name in ("social_score", "governance_score"):
+            v = attrs.get(name)
+            if v is not None and not (-10 <= v <= 10):
+                raise serializers.ValidationError({name: "Use a score between -10 and 10."})
+        if "capital_profile" in attrs:
+            attrs["capital_profile"] = _for_field("capital_profile", _year_amounts, attrs["capital_profile"], "Capital profile")
+        deps = attrs.get("depends_on") or []
+        me = getattr(self.instance, "pk", None)
+        if me is not None:
+            seen, stack = set(), [d.pk for d in deps]
+            while stack:
+                cur = stack.pop()
+                if cur == me:
+                    raise serializers.ValidationError({"depends_on": "Dependencies cannot form a cycle."})
+                if cur not in seen:
+                    seen.add(cur)
+                    stack.extend(Candidate.objects.filter(pk=cur).values_list("depends_on", flat=True).exclude(depends_on=None))
         df = attrs.get("downside_factor")
         if df is not None and not (0 <= df <= 1.5):
             raise serializers.ValidationError({"downside_factor": "Use a share between 0 and 1.5."})
@@ -135,6 +196,26 @@ class ScenarioSerializer(OrgSerializer):
         if value not in opt.OBJECTIVES:
             raise serializers.ValidationError(f"Choose one of {', '.join(opt.OBJECTIVES)}.")
         return value
+
+    def validate(self, attrs):
+        if attrs.get("budget") is not None and attrs["budget"] < 0:
+            raise serializers.ValidationError({"budget": "Cannot be negative."})
+        if attrs.get("horizon_years") is not None and not (1 <= attrs["horizon_years"] <= 60):
+            raise serializers.ValidationError({"horizon_years": "Use a horizon between 1 and 60 years."})
+        bf = attrs.get("benefit_factor")
+        if bf is not None and not (0 <= bf <= 5):
+            raise serializers.ValidationError({"benefit_factor": "Use a factor between 0 and 5."})
+        if "budgets_by_year" in attrs:
+            attrs["budgets_by_year"] = _for_field("budgets_by_year", _year_amounts, attrs["budgets_by_year"], "Yearly budget")
+        if "weights" in attrs:
+            w = attrs["weights"] or {}
+            if not isinstance(w, dict):
+                raise serializers.ValidationError({"weights": "Weights must map objectives to numbers."})
+            bad = sorted(set(map(str, w)) - WEIGHT_KEYS)
+            if bad:
+                raise serializers.ValidationError({"weights": f"Unknown objective(s): {', '.join(bad)}."})
+            attrs["weights"] = {str(k): str(_for_field("weights", _finite, v, f"Weight for {k}")) for k, v in w.items()}
+        return attrs
 
     def validate_discount_rate(self, value):
         if not (Decimal("-0.05") <= value <= Decimal("0.5")):
@@ -288,8 +369,9 @@ class PlanRunViewSet(OrgScopedViewSet):
         return Response(self.get_serializer(run).data)
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def reject(self, request, pk=None):
-        run = self.get_object()
+        run = PlanRun.objects.select_for_update().get(pk=self.get_object().pk)
         if run.status != "submitted":
             raise exceptions.ValidationError({"detail": "Only submitted plans can be rejected."})
         note = str(request.data.get("note", "")).strip()
@@ -309,7 +391,8 @@ class PlanRunViewSet(OrgScopedViewSet):
             raise exceptions.ValidationError({"detail": "Only approved plans can become a project portfolio."})
         budget = None
         if request.data.get("budget"):
-            budget = Budget.objects.select_for_update().filter(organization=self.org, pk=request.data["budget"]).first()
+            budget_id = str(request.data["budget"])
+            budget = Budget.objects.select_for_update().filter(organization=self.org, pk=budget_id).first() if budget_id.isdigit() else None
             if budget is None:
                 raise exceptions.ValidationError({"budget": "Unknown budget."})
         ids = run.result["plan"]["ids"]
@@ -326,6 +409,11 @@ class PlanRunViewSet(OrgScopedViewSet):
                                              name=request.data.get("name") or f"{run.scenario.name} portfolio", fiscal_year=budget.fiscal_year if budget else "")
         expl = {e["id"]: e for e in run.result.get("explanations", [])}
         owner_id = request.data.get("owner")
+        if owner_id:
+            # The owner must be an active member of this organisation, never a user id from another tenant.
+            owner_id = str(owner_id)
+            if not (owner_id.isdigit() and self.org.memberships.filter(user_id=int(owner_id), active=True).exists()):
+                raise exceptions.ValidationError({"owner": "Choose an active member of this organisation."})
         created = []
         for o in run.inputs["options"]:
             if o["id"] not in ids:

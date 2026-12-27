@@ -17,17 +17,21 @@ services:
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000}
       DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-0}
-      DEMO_WORKSPACE_ENABLED: ${DEMO_WORKSPACE_ENABLED:-1}
-      SEED_DEMO: ${SEED_DEMO:-1}
+      # The public sample is off unless you opt in; when on it is read-only unless DEMO_READ_ONLY=0.
+      DEMO_WORKSPACE_ENABLED: ${DEMO_WORKSPACE_ENABLED:-0}
+      DEMO_READ_ONLY: ${DEMO_READ_ONLY:-1}
+      SEED_DEMO: ${SEED_DEMO:-0}
     ports: ["8000:8000"]
     volumes: [evidence:/data/evidence]
-  # Hourly housekeeping: overdue escalation, SLA escalation, evidence retention purge.
+  # Hourly housekeeping: overdue escalation, SLA escalation, evidence retention purge, sample reset.
   scheduler:
     build: .
     depends_on: [app]
     environment:
       DATABASE_URL: postgres://p4p:${POSTGRES_PASSWORD:-change-me-locally}@db:5432/p4p
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DEMO_WORKSPACE_ENABLED: ${DEMO_WORKSPACE_ENABLED:-0}
+      DEMO_RESET_HOURS: ${DEMO_RESET_HOURS:-24}
     volumes: [evidence:/data/evidence]
     entrypoint: ["sh", "-c", "while true; do python manage.py run_maintenance; sleep 3600; done"]
 volumes: { pgdata: {}, evidence: {} }

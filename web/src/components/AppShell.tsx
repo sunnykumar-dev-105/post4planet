@@ -254,7 +254,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
       </AnimatePresence>
       <div className="min-w-0 flex flex-col">
         {membership?.organization.is_demo && (
-          <div className="bg-navy-800 text-navy-50 text-[12.5px] px-4 py-1.5 text-center">Public sample workspace · every office, person and figure here is fictional · not India Post data.</div>
+          <div className="bg-navy-800 text-navy-50 text-[12.5px] px-4 py-1.5 text-center">{membership.organization.read_only
+              ? "Public sample workspace · every office, person and figure here is fictional · not India Post data · read-only: create your own workspace to save work."
+              : "Shared sample workspace · fictional data, not India Post data · anything you add is visible to other visitors and erased at the next reset. Do not upload personal documents."}</div>
         )}
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur px-3 sm:px-5 h-14">
           <button className="md:hidden p-2 -ml-1" onClick={() => setMenu(true)} aria-label="Open menu"><Menu size={20} /></button>

@@ -274,7 +274,7 @@ function CandidateForm({ value, all, onClose }: { value: any; all: any[]; onClos
         <Field label="Water saved kL/yr" id="cw"><Input id="cw" type="number" min={0} value={f.water_kl_year ?? 0} onChange={set("water_kl_year")} /></Field>
         <Field label="Staff hours" id="ch"><Input id="ch" type="number" min={0} value={f.staff_hours ?? 0} onChange={set("staff_hours")} /></Field>
         <Field label="Adverse case: share realised" id="cd" hint="0-1"><Input id="cd" type="number" step="0.05" min={0} max={1.5} value={f.downside_factor ?? 1} onChange={set("downside_factor")} /></Field>
-        <Field label="Social benefit score" id="cs" hint="0-10"><Input id="cs" type="number" min={-10} max={10} value={f.social_score ?? 0} onChange={set("social_score")} /></Field>
+        <Field label="Social benefit score" id="cs" hint="-10 to 10"><Input id="cs" type="number" min={-10} max={10} value={f.social_score ?? 0} onChange={set("social_score")} /></Field>
         <Field label="Evidence" id="ce"><Select id="ce" value={f.evidence_status ?? "estimated"} onChange={set("evidence_status")}><option value="documented">Documented</option><option value="estimated">Estimated</option><option value="assumed">Assumption</option></Select></Field>
         <Field label="Site" id="csi"><Select id="csi" value={f.site ?? ""} onChange={set("site")}><option value="">—</option>{(sites.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field>
         <Field label="Alternative group" id="cg" hint="only one per group"><Input id="cg" value={f.exclusive_group ?? ""} onChange={set("exclusive_group")} /></Field>

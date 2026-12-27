@@ -145,3 +145,28 @@ def test_purge_organization_removes_only_that_tenant(institution):
     purge_organization(a["org"])
     assert not Organization.objects.filter(pk=a["org"].pk).exists()
     assert Asset.objects.filter(organization=b["org"]).count() == 1
+
+
+def test_purge_organization_deletes_stored_files(institution, settings, django_capture_on_commit_callbacks):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.core.purge import purge_organization
+    from apps.evidence.models import EvidenceFile
+
+    from .conftest import bill_png
+
+    settings.OCR_ENABLED = False
+    a = institution("Files A")
+    b = institution("Files B")
+    for x in (a, b):
+        r = x["admin"].post("/api/evidence/", {"file": SimpleUploadedFile("bill.png", bill_png(["SAMPLE BILL"]), content_type="image/png"),
+                                               "kind": "other"}, fmt="multipart")
+        assert r.status_code == 201, r.content
+    mine = EvidenceFile.objects.get(organization=a["org"])
+    theirs = EvidenceFile.objects.get(organization=b["org"])
+    path, other_path = mine.file.path, theirs.file.path
+    with django_capture_on_commit_callbacks(execute=True):
+        assert purge_organization(a["org"]) >= 1
+    import os
+    assert not os.path.exists(path)
+    assert os.path.exists(other_path)

@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
+from django.db import transaction
 from django.db.models import Sum
 from rest_framework import exceptions, serializers
 from rest_framework.decorators import api_view
@@ -42,7 +43,10 @@ class BudgetViewSet(OrgScopedViewSet):
     site_field = None
     capabilities = {"read": "finance.view", "write": "finance.manage"}
 
+    @transaction.atomic
     def perform_update(self, serializer):
+        # Lock the budget so a concurrent plan conversion cannot reserve against the old amount.
+        Budget.objects.select_for_update().filter(pk=serializer.instance.pk).first()
         new = serializer.validated_data.get("amount")
         if new is not None and new < serializer.instance.reserved():
             raise exceptions.ValidationError({"amount": f"₹{serializer.instance.reserved():,.2f} is already reserved; the budget cannot go below that."})

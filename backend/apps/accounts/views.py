@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.core.audit import record
 from apps.core.capabilities import ADMIN_ROLE, ROLES, capabilities_for
+from apps.core.demo import is_demo_user
 from apps.core.models import Site
 from apps.core.permissions import require, resolve_membership
 
@@ -34,6 +35,7 @@ def membership_payload(m):
             "slug": m.organization.slug,
             "kind": m.organization.kind,
             "is_demo": m.organization.is_demo,
+            "read_only": bool(m.organization.is_demo and settings.DEMO_READ_ONLY),
             "currency": m.organization.currency,
         },
         "roles": m.roles,
@@ -101,6 +103,8 @@ def accept_invitation(user, raw):
         raise exceptions.ValidationError({"invitation": "This invitation is invalid, used or expired."})
     if inv.email.lower() != user.email.lower():
         raise exceptions.ValidationError({"invitation": "This invitation was issued to a different email address."})
+    if inv.organization.is_demo or is_demo_user(user):
+        raise exceptions.ValidationError({"invitation": "Sample accounts and real workspaces cannot be mixed."})
     Membership.objects.update_or_create(user=user, organization=inv.organization,
                                         defaults={"roles": inv.roles, "scope_site": inv.scope_site, "active": True})
     inv.accepted_at = timezone.now()
@@ -344,10 +348,13 @@ def demo_login(request):
     role = str(request.data.get("role", "director"))
     demo = Organization.objects.filter(is_demo=True, active=True).first()
     found = Membership.with_role(demo, role) if demo else []
+    # Only sample-only accounts may be entered this way: never a person who also belongs to a real workspace.
+    found = [m for m in found if is_demo_user(m.user)]
     m = found[0] if found else None
     if m is None:
         raise exceptions.NotFound("The sample workspace has not been seeded. Run `manage.py seed_demo`.")
     login(request, m.user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session.set_expiry(settings.DEMO_SESSION_SECONDS)
     payload = me_payload(m.user)
     if request.data.get("mode") == "token":
         payload["token"] = ApiToken.issue(m.user, label="demo", days=1)

@@ -64,6 +64,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.demo.DemoGuardMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
@@ -159,7 +160,16 @@ ASSISTANT_API_BASE = os.environ.get("ASSISTANT_API_BASE", "")
 ASSISTANT_API_KEY = os.environ.get("ASSISTANT_API_KEY", "")
 ASSISTANT_MODEL = os.environ.get("ASSISTANT_MODEL", "")
 
-DEMO_WORKSPACE_ENABLED = env_bool("DEMO_WORKSPACE_ENABLED", True)
+# Public sample workspace. Off unless explicitly enabled (or in DEBUG). When enabled outside DEBUG it is
+# read-only by default; see apps/core/demo.py for the sandbox limits.
+DEMO_WORKSPACE_ENABLED = env_bool("DEMO_WORKSPACE_ENABLED", DEBUG)
+DEMO_READ_ONLY = env_bool("DEMO_READ_ONLY", not DEBUG)
+DEMO_UPLOAD_MAX_BYTES = int(os.environ.get("DEMO_UPLOAD_MAX_BYTES", 2 * 1024 * 1024))
+DEMO_MAX_EVIDENCE_FILES = int(os.environ.get("DEMO_MAX_EVIDENCE_FILES", 400))
+DEMO_WRITES_PER_HOUR = int(os.environ.get("DEMO_WRITES_PER_HOUR", 600))
+DEMO_SESSION_SECONDS = int(os.environ.get("DEMO_SESSION_SECONDS", 2 * 3600))
+# Rebuild the sample from scratch (records and stored files) once it is this many hours old; 0 disables.
+DEMO_RESET_HOURS = int(os.environ.get("DEMO_RESET_HOURS", 0))
 
 LOGGING = {
     "version": 1,

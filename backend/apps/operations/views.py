@@ -383,9 +383,11 @@ class DeviceIntegrationViewSet(OrgScopedViewSet):
 
     def create(self, request, *args, **kwargs):
         require(request, "readings.manage")
-        meter = Meter.objects.filter(organization=self.org, pk=request.data.get("meter")).first()
+        meter_id = str(request.data.get("meter") or "")
+        meter = Meter.objects.filter(organization=self.org, pk=meter_id).first() if meter_id.isdigit() else None
         if meter is None:
             raise exceptions.ValidationError({"meter": "Choose a meter."})
+        self.check_site_in_scope(meter.site)
         obj, raw = DeviceIntegration.issue(organization=self.org, created_by=request.user, meter=meter, name=str(request.data.get("name", "Device"))[:120])
         record(request, "device.create", obj)
         return Response({**self.get_serializer(obj).data, "key": raw, "push_path": "/api/devices/push/"}, status=201)

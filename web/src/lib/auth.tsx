@@ -4,7 +4,7 @@ import { api, setOrg } from "./api";
 import { setIdentity } from "./offline";
 
 export type Membership = {
-  organization: { id: number; name: string; slug: string; kind: string; is_demo: boolean; currency: string };
+  organization: { id: number; name: string; slug: string; kind: string; is_demo: boolean; read_only?: boolean; currency: string };
   roles: string[];
   title: string;
   scope_site: { id: number; name: string; path: string } | null;
