@@ -6,7 +6,21 @@
 
 [**Project website**](https://post4planet.pages.dev/) · [Interactive case study](https://sunnykumar-dev-105.github.io/#post) · [Research and results](RESEARCH.md) · [Test report](TEST_REPORT.md)
 
-**Sunny Kumar** · Independent research and engineering, 2026. The website presents the research and product screens. Web and mobile development continues separately.
+**Sunny Kumar** · Independent, AI-assisted redevelopment · 28 December 2026
+
+[Web app](https://post4planet.pages.dev/app/) · [Mobile](https://post4planet.pages.dev/mobile/) · [GitHub](https://github.com/sunnykumar-dev-105/post4planet/tree/dev/0.3) · [Paper](https://sunnykumar-dev-105.github.io/documents/Post4Planet_Research_Working_Paper.pdf) · [Android releases](https://github.com/sunnykumar-dev-105/post4planet/releases)
+
+### Development edition · dev/0.3
+
+The installable React and TypeScript app uses Supabase Auth, PostgreSQL row-level security and Storage. Flutter queues field reports offline and uses stable identifiers to prevent duplicate submissions on reconnect. Staff review OCR results before accepting evidence. The web and mobile demos use fictional data and require no account.
+
+In the Android emulator, on-device OCR extracted volume, odometer and date from a fictional fuel receipt. The total required manual entry. Branch-level access and peer comparisons keep network reporting sensitive to local operating conditions.
+
+**225 reported local passes** (113 backend, 33 web unit, 39 browser and 40 Flutter). [All 8 CI jobs passed](https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52246096610) at `16d86fe`. These results cover the development branch. The hosted version can differ. Use the mobile and release pages to check availability.
+
+### Reference edition · main
+
+The setup, test counts and screenshots below describe the Django and OR-Tools reference edition. The working paper reports computational findings.
 
 **Try this question.** Which services become impossible to protect when the budget falls below ₹185,000? [Test the funding limit](https://sunnykumar-dev-105.github.io/#post) in the five-office scenario.
 
@@ -43,7 +57,7 @@ cd web && npm ci && npm run dev    # http://localhost:5173
 
 Pick a role under **Explore the sample network** on the sign-in page. Every office, person and figure there is fictional and is not India Post data. The sample is available in development (`DJANGO_DEBUG=1`); in production it is off unless `DEMO_WORKSPACE_ENABLED=1`, and then read-only. `docker compose up --build` runs the app with PostgreSQL (add `DEMO_WORKSPACE_ENABLED=1 SEED_DEMO=1` for the sample); see [DEPLOYMENT.md](DEPLOYMENT.md).
 
-## Tests (27 December 2026)
+## Reference edition tests (27 December 2026)
 
 | Suite | Result |
 |---|---|
@@ -73,6 +87,8 @@ The synthetic study in [`research/`](research) (five fictional facilities, eleve
 | ![Fair comparison (dark)](docs/screenshots/04-branch-fair-comparison-dark.png) | ![BRSR Studio](docs/screenshots/05-brsr-studio.png) |
 | ![Decision Studio](docs/screenshots/06-decision-studio-research-plan.png) | ![Resilience](docs/screenshots/08-resilience-centre.png) |
 
+[Research Lab · budget sweep](docs/screenshots/10-research-lab-dark.png)
+
 Mobile: [field home](docs/screenshots/11-mobile-field-home.png) · [field report](docs/screenshots/12-mobile-field-report.png)
 
 ## Relationship to IITF Campus
@@ -82,3 +98,4 @@ The engineering core (tenancy, evidence pipeline, optimizer, delivery, offline s
 ## Licence
 
 No licence has been chosen yet; until the author adds one, all rights are reserved. Third-party public documents referenced in `docs/SOURCES.md` are not redistributed.
+
