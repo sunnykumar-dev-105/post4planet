@@ -61,6 +61,7 @@ function SignIn() {
       {msg && <p className={`text-sm ${msg.kind === 'error' ? 'text-bad' : 'text-ok'}`} role={msg.kind === 'error' ? 'alert' : 'status'}>{msg.text}</p>}
       <button className="btn btn-primary w-full" disabled={busy}>{mode === 'signup' ? 'Create account' : mode === 'link' ? 'Email me a link' : 'Sign in'}</button>
       <p className="text-xs text-muted">A new account sees nothing until an administrator invites it or it creates its own organisation.</p>
+      {mode !== 'password' && <EmailLimits />}
     </form>
   );
 }
@@ -98,5 +99,16 @@ export function Onboarding({ email, invite, onDone }: { email: string; invite: s
       {msg && <p className="mt-3 text-sm text-bad" role="alert">{msg}</p>}
       <button className="btn btn-ghost btn-sm mt-6" onClick={async () => { await supabase().auth.signOut(); location.assign(import.meta.env.BASE_URL); }}>Sign out</button>
     </div>
+  );
+}
+
+/** Honest note on email delivery: Supabase's built-in mailer is for testing, not for public signup. */
+function EmailLimits() {
+  return (
+    <details className="rounded-lg bg-paper-2 p-3 text-xs text-muted">
+      <summary className="cursor-pointer font-semibold text-ink">Email not arriving?</summary>
+      <p className="mt-2">New accounts must confirm their email address, and sign-in links arrive by email. This free workspace still uses Supabase's built-in mailer, which only delivers to the project team's own addresses and sends just a few messages an hour. Until the administrator connects a mail service, ask them to create your account for you (it then needs no confirmation email) and to send you an invitation link.</p>
+      <p className="mt-2">You don't need an account for the demo: <a className="underline" href={import.meta.env.BASE_URL}>open the fictional postal network demo</a>.</p>
+    </details>
   );
 }

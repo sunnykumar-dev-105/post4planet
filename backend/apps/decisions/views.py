@@ -250,7 +250,10 @@ def num(x):
 def build_inputs(scenario):
     """Snapshot of every value the solver sees. The hash lets approval detect later edits to quotes or rules."""
     org = scenario.organization
-    cands = scenario.candidates.all() if scenario.candidates.exists() else Candidate.objects.filter(organization=org, status="ready")
+    # An unsaved scenario (for example the research budget sweep) cannot touch its many-to-many
+    # relation; Django raises ValueError. It has no chosen candidates, so it means "all ready".
+    chosen = scenario.candidates.all() if scenario.pk is not None else None
+    cands = chosen if chosen is not None and chosen.exists() else Candidate.objects.filter(organization=org, status="ready")
     factors = factor_map(org)
     options = []
     for c in cands.prefetch_related("depends_on").order_by("id"):

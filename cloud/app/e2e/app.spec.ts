@@ -15,8 +15,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => { expect(problems.get(page), 'console errors, CSP violations or failed requests').toEqual([]); });
 
 async function openDemo(page: Page) {
-  await page.goto('/app/?start');
-  await page.getByRole('button', { name: 'Open the demo' }).click();
+  await page.goto('/app/'); // the fictional demo is the default entry: no account, no chooser
   await expect(page.locator('main h1')).toContainText('Northfield Circle');
 }
 async function actAs(page: Page, name: string) {
@@ -59,10 +58,54 @@ test('the research website keeps its strict CSP; /app/ gets the app CSP and rout
   await expect(page.locator('h1')).toBeVisible();
 });
 
-test('start screen offers the demo and says cloud sign-in is not configured', async ({ page }) => {
-  await page.goto('/app/?start');
+test('the website offers launch, install and Android download, and never links a missing release', async ({ page }) => {
+  // No release yet: the button must say so, not link to a file.
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: [] }));
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Launch Web App' }).first()).toHaveAttribute('href', '/app/');
+  await expect(page.getByRole('link', { name: 'Install Web App' })).toHaveAttribute('href', '#install');
+  await expect(page.getByRole('link', { name: 'Android App: not released yet' }).first()).toHaveAttribute('href', '#get-the-app');
+  await expect(page.locator('#android-status')).toContainText('no signed Android release yet');
+  await expect(page.getByText(/delivers only to the project team’s own addresses/)).toBeVisible();
+  await noOverflow(page);
+  await axe(page);
+  // A published release with APKs: link the arm64 file, list all of them. Drafts are ignored.
+  await page.unroute('https://api.github.com/**');
+  const asset = (name: string, size: number) => ({ name, size, browser_download_url: `https://github.com/sunnykumar-dev-105/post4planet/releases/download/android-v0.3.0/${name}` });
+  await page.route('https://api.github.com/**', (r) => r.fulfill({ json: [
+    { draft: true, prerelease: false, tag_name: 'android-v9', assets: [asset('app-arm64-v8a-release.apk', 1)] },
+    { draft: false, prerelease: false, tag_name: 'android-v0.3.0', published_at: '2026-12-28T00:00:00Z', html_url: 'https://github.com/sunnykumar-dev-105/post4planet/releases/tag/android-v0.3.0',
+      assets: [asset('app-arm64-v8a-release.apk', 37_778_404), asset('app-armeabi-v7a-release.apk', 29_224_534), asset('SHA256SUMS.txt', 300)] },
+  ] }));
+  await page.reload();
+  const dl = page.getByRole('link', { name: /^Download Android App \(36\.0 MiB\)$/ }).first();
+  await expect(dl).toHaveAttribute('href', /android-v0\.3\.0\/app-arm64-v8a-release\.apk$/);
+  await expect(page.locator('#android-status')).toContainText('Release android-v0.3.0');
+  await expect(page.locator('#android-status li')).toHaveCount(2);
+});
+
+test('a first visit opens the demo directly, with sign-in one link away', async ({ page }) => {
+  await page.goto('/app/');
+  await expect(page.getByText(/Demo network · this browser only · fictional/)).toBeVisible();
+  await expect(page.getByLabel('Act as a demo person')).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in to a real workspace' }).click();
+  await expect(page).toHaveURL(/\/app\/\?signin$/);
   await expect(page.getByRole('heading', { name: 'Explore the demo network' })).toBeVisible();
-  await expect(page.getByText('not connected to a cloud workspace')).toBeVisible();
+  await noOverflow(page);
+  await axe(page);
+});
+
+test('sign-in screen states the cloud status and the email limits honestly', async ({ page }) => {
+  await page.goto('/app/?signin');
+  const configured = await page.getByLabel('Email').isVisible();
+  if (!configured) {
+    await expect(page.getByText('not connected to a cloud workspace')).toBeVisible();
+  } else {
+    await page.getByRole('button', { name: 'Create account' }).first().click();
+    await page.getByText('Email not arriving?').click();
+    await expect(page.getByText(/only delivers to the project team's own addresses/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /open the fictional .* demo/ })).toHaveAttribute('href', '/app/');
+  }
   await noOverflow(page);
   await axe(page);
 });

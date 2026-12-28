@@ -8,7 +8,7 @@ Start by reading `PROGRESS.md` and `DECISIONS.md`.
 ```bash
 cd backend && python manage.py migrate && python manage.py seed_demo [--reset]   # fictional network
 python manage.py runserver                     # :8000
-pytest -o addopts=""                           # 109 tests (~4 min, real OCR + CP-SAT)
+pytest -o addopts=""                           # 113 tests (~7 min, real OCR + CP-SAT)
 ruff check apps config tests
 cd .. && python -m unittest discover -s tests  # original study tests (5)
 cd web && npm run dev | npm run typecheck | npm test | npm run build | npx playwright test

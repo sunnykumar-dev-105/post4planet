@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 from decimal import Decimal
 
@@ -12,6 +13,8 @@ from .audit import record
 from .models import AuditEvent, Notification, Revision, Site, SyncReceipt
 from .permissions import OrgScopedViewSet, has_capability, resolve_membership
 from .serializers import AuditEventSerializer, NotificationSerializer, RevisionSerializer, SiteSerializer
+
+log = logging.getLogger(__name__)
 
 
 class SiteViewSet(OrgScopedViewSet):
@@ -192,9 +195,11 @@ def sync(request):
             results.append({"client_uuid": cu, "status": "created", "id": obj_id, **extra})
         except _Conflict as c:
             results.append({"client_uuid": cu, "status": "conflict", "server": c.server, "detail": str(c)})
-        except (exceptions.APIException, ValueError, KeyError) as exc:
-            detail = getattr(exc, "detail", str(exc))
-            results.append({"client_uuid": cu, "status": "error", "detail": detail})
+        except exceptions.APIException as exc:
+            results.append({"client_uuid": cu, "status": "error", "detail": exc.detail})
+        except (ValueError, KeyError, TypeError):
+            log.warning("Sync item %s (%s) rejected", cu, kind, exc_info=True)
+            results.append({"client_uuid": cu, "status": "error", "detail": "This item is missing a required value or has a value in the wrong format."})
     record(request, "sync.batch", None, {"items": len(items), "created": sum(r["status"] == "created" for r in results)}, organization=m.organization)
     return Response({"results": results, "server_time": timezone.now()})
 

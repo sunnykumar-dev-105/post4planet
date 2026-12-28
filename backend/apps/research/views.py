@@ -2,8 +2,8 @@ import csv
 import json
 import os
 import subprocess
+import logging
 import time
-import traceback
 
 from django.conf import settings
 from django.http import HttpResponse
@@ -15,8 +15,13 @@ from apps.core.audit import record
 from apps.core.permissions import OrgScopedViewSet, require
 from apps.core.serializers import OrgSerializer
 
-from .algorithms import REGISTRY
+from .algorithms import REGISTRY, RunInputError
 from .models import Dataset, Experiment, ExperimentRun, Hypothesis, ResearchQuestion
+
+log = logging.getLogger(__name__)
+
+RUN_FAILED = ("This run could not be completed because of an internal error. Nothing was changed. "
+              "The details were written to the server log for administrators.")
 
 
 def code_version():
@@ -97,8 +102,13 @@ class ExperimentViewSet(OrgScopedViewSet):
                                                provenance=json.loads(json.dumps(out["provenance"], default=str)), code_version=code_version(),
                                                runtime_ms=int((time.perf_counter() - started) * 1000))
         except Exception as exc:  # noqa: BLE001 - failures are recorded as failed runs, not hidden
+            if isinstance(exc, RunInputError):
+                message = str(exc)[:2000]
+            else:  # Internal details (exception text, paths, traceback) go to the log, not to the person running it.
+                log.exception("Experiment %s (%s) failed", exp.pk, exp.algorithm)
+                message = RUN_FAILED
             run = ExperimentRun.objects.create(organization=self.org, created_by=request.user, experiment=exp, parameters=params, status="failed",
-                                               error=f"{type(exc).__name__}: {exc}"[:2000] + ("\n" + traceback.format_exc()[-1500:] if settings.DEBUG else ""),
+                                               error=message,
                                                code_version=code_version(), runtime_ms=int((time.perf_counter() - started) * 1000))
         record(request, "experiment.run", run, {"algorithm": exp.algorithm, "status": run.status})
         return Response(RunSerializer(run, context=self.get_serializer_context()).data, status=201)

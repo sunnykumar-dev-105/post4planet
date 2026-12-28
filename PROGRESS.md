@@ -1,6 +1,23 @@
 # Progress — Post4Planet
 
-Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, partly verified · ⛔ blocked on external action.
+Last updated: 28 December 2026. ✅ implemented and tested · 🟡 implemented, partly verified · ⛔ blocked on external action.
+
+## Public access and release pass (28 December 2026)
+
+| Area | Status | Evidence |
+|---|---|---|
+| Research Lab budget sweep (Django) no longer fails on an unsaved scenario | ✅ tested | 4 regression tests in `backend/tests/test_research.py`; 113 backend tests pass |
+| Run failures and sync errors show plain messages, details only in the server log | ✅ tested | `test_failed_runs_show_a_plain_message_not_internals` |
+| Demo opens first on `/app/`; sign-in at `/app/?signin`; email limits explained | ✅ tested | Playwright journeys |
+| Website: Launch, Install (per browser), Download Android App from GitHub Releases only | ✅ tested | Playwright with mocked empty and published release lists |
+| Website screenshots replaced with current, successful captures | ✅ | `cloud/app/e2e/site-shots.mjs` refuses error pages; `docs/screenshots/10-research-lab-dark.png` replaced |
+| On-phone demo, camera refusal message, demo opens offline (Flutter) | ✅ tested | 40 flutter tests + emulator |
+| Release APKs split per ABI, code shrinking, signing guard | ✅ built | arm64-v8a 36.3 MiB (38,105,928 B), armeabi-v7a 28.2 MiB (29,568,446 B), x86_64 38.8 MiB (40,727,363 B) |
+| npm audit (web, cloud app) | ✅ 0 vulnerabilities | `glob` override for `workbox-build` |
+| Signed Android release on GitHub | ⛔ owner | signing key and repository secrets (`mobile/RELEASING.md`) |
+| Re-upload of `cloud/pages/out` | ⛔ owner | CLOUD.md step 4 |
+| Mail service (SMTP) for self sign-up | ⛔ owner decision | CLOUD.md step 2 |
+| Real-account sign-in, physical phone, real QR decode | ⏳ unverified | |
 
 ## Cloud edition (28 December 2026)
 
@@ -10,10 +27,10 @@ Last updated: 27 December 2026. ✅ implemented and tested · 🟡 implemented, 
 | Network-first web app at `/app/` with demo backend | ✅ tested | 33 unit tests, 33 browser journeys at 3 viewports in CI |
 | Packaged for Cloudflare Pages | ✅ built | `cloud/pages/out` (not committed) |
 | Uploaded to https://post4planet.pages.dev | ⛔ owner | re-upload `cloud/pages/out` (CLOUD.md step 4) |
-| Database applied to Supabase project cytqdtddprnxsmxdpejw | ⛔ owner | CLOUD.md step 1 |
+| Database applied to Supabase project cytqdtddprnxsmxdpejw | ✅ checked | anonymous reads refused (42501), email confirmation on, probed with the publishable key on 28 December 2026 |
 | Cloud sign-in against the real project | ⏳ unverified | needs steps 1–3 |
 | Flutter field app, cloud edition (Phase 4) | ✅ tested | 38 flutter tests (widget journeys against a Supabase stand-in), analyze clean, debug APK builds; see CLOUD.md#field-app-flutter-cloud-edition |
-| Field app on an emulator or phone | ⏳ unverified | camera, QR, ML Kit OCR, real sign-in |
+| Field app on an emulator | ✅ performed | release build, Pixel 9 Pro API 35: demo, camera, offline queue and sync, permission refusal; see TEST_REPORT.md |
 | Physical-device testing | ⏳ pending | needs hardware |
 
 ## Release hardening (27 December 2026)

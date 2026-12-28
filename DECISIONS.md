@@ -1,5 +1,15 @@
 # Decisions — Post4Planet
 
+## Public access and release (28 December 2026)
+
+- **Demo is the front door.** `/app/` and the phone app open or offer the fictional demo without an account. It never touches a real workspace (browser IndexedDB on the web, an in-memory workspace on the phone). Real workspaces keep authentication, RLS and roles unchanged.
+- **Email verification stays on.** The built-in Supabase mailer cannot reach outside addresses, so the product says so and offers administrator-created accounts instead of weakening sign-up.
+- **No advertised artifact that does not exist.** The website's Android button is driven by GitHub Releases at view time and only links a published, non-draft, non-prerelease APK; CI artifacts are never used as download links.
+- **Release builds need the owner's key.** Gradle refuses a release build without one; debug signing for releases requires an explicit local opt-in, and the release workflow rejects debug-signed APKs. Keys stay outside Git.
+- **One APK per ABI.** Split builds with code shrinking keep downloads near 28–39 MiB instead of one large universal APK.
+- **Errors are for people, details for logs.** Research runs and sync return plain messages; stack traces go to the server log only.
+- **`glob` override for `workbox-build`.** Fixes the npm audit findings without changing the PWA plugin or its precache output (file lists compared before and after).
+
 ## Cloud edition (v0.3)
 
 - **Publishable key only; the database decides.** The browser never holds a privileged key. Every rule (scope, capability, segregation of duties) is enforced in RLS and SECURITY DEFINER functions with `search_path = ''`; the UI hides actions only for convenience.

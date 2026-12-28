@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:post4planet_field/cloud/cloud_api.dart';
 import 'package:post4planet_field/cloud/cloud_app.dart';
+import 'package:post4planet_field/cloud/cloud_screens.dart';
 import 'package:post4planet_field/cloud/ocr_device.dart';
 import 'package:post4planet_field/queue.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +65,8 @@ Future<Harness> boot(WidgetTester t, {Map<String, Object> prefs = const {'cloud_
 Future<void> signIn(WidgetTester t, String email) async {
   await t.enterText(find.widgetWithText(TextField, 'Email'), email);
   await t.enterText(find.widgetWithText(TextField, 'Password'), 'pw');
+  await t.ensureVisible(find.widgetWithText(FilledButton, 'Sign in'));
+  await t.pump();
   await t.tap(find.widgetWithText(FilledButton, 'Sign in'));
   await settle(t, 20);
 }
@@ -181,4 +185,34 @@ void main() {
     expect((ev['ocr'] as Map)['engine'], 'ml-kit-latin-on-device');
     expect(ev['status'], 'uploaded', reason: 'confirmation and verification happen later, by other people');
   });
+
+  testWidgets('without an account, the on-phone demo opens and a report syncs to it, never to a real workspace', (t) async {
+    final h = await boot(t, prefs: const {});
+    expect(find.text('Try the fictional demo'), findsOneWidget);
+    await tapText(t, 'Ramesh · Postmaster');
+    expect(find.text('Fictional demo workspace. Not India Post data.'), findsOneWidget);
+    expect(find.text('Kesar Branch Office · R1'), findsOneWidget);
+    await tapText(t, 'Kesar Branch Office · R1');
+    await tapText(t, 'Weekly service report');
+    await t.enterText(find.widgetWithText(TextField, 'Hours the counter was open'), '38');
+    await tapText(t, 'Send report');
+    final unsent = await t.runAsync(() => h.queue.unsent(const QueueScope(user: 'u-ramesh', org: org, server: demoUrl)));
+    expect(unsent, isEmpty, reason: 'sent to the demo workspace on the phone');
+    expect(h.fake.requests, 0, reason: 'the demo never uses the configured workspace client');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('cloud_url'), isNull, reason: 'the demo is not remembered as a workspace');
+  });
+
+  testWidgets('a refused camera permission is explained, not silent', (t) async {
+    String? got = 'unchanged';
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () async => got = await pickExplained(context, (_) async => throw PlatformException(code: 'camera_access_denied'), true),
+        child: const Text('go'))))));
+    await t.tap(find.text('go'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(got, isNull);
+    expect(find.textContaining('Camera access is off for Postal Field'), findsOneWidget);
+  });
 }
+

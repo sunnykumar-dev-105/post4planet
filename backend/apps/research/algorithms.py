@@ -23,6 +23,10 @@ D = Decimal
 SOURCE = Path(getattr(settings, "RESEARCH_SOURCE", settings.REPO_DIR / "research"))
 
 
+
+class RunInputError(ValueError):
+    """A problem with the run's parameters that the person running it can fix. Its message is shown to them."""
+
 def checksum(name):
     return hashlib.sha256((SOURCE / name).read_bytes()).hexdigest()[:16]
 
@@ -260,13 +264,25 @@ def org_portfolio(organization=None, budgets="", **_):
     from apps.decisions.models import Scenario
     from apps.decisions.views import build_inputs, problem_from_inputs
 
+    levels = []
+    for b in str(budgets or "").split(","):
+        b = b.strip().replace("_", "")
+        if not b:
+            continue
+        try:
+            level = D(b)
+        except ArithmeticError:
+            level = None
+        if level is None or not level.is_finite() or level < 0:
+            raise RunInputError(f"Budgets must be non-negative numbers separated by commas, for example 100000,250000 (got {b[:20]!r}).")
+        levels.append(level)
     sc = Scenario(organization=organization, name="research sweep", horizon_years=10, discount_rate=D("0.08"))
     inputs, digest = build_inputs(sc)
     if not inputs["options"]:
         return {"results": {"message": "No ready candidates in this workspace."}, "checks": [], "provenance": {"synthetic": False}}
     p = problem_from_inputs(inputs)
     base = sum((o.capital for o in p.options), D(0))
-    levels = [D(b) for b in str(budgets).split(",") if b.strip()] or [money(base * f) for f in (D("0.25"), D("0.5"), D("0.75"), D(1))]
+    levels = levels or [money(base * f) for f in (D("0.25"), D("0.5"), D("0.75"), D(1))]
     rows = []
     for b in levels:
         p.budget = b

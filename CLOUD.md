@@ -2,7 +2,7 @@
 
 Post4Planet at **https://post4planet.pages.dev/app/** — a network-first web app on free hosting. The research website stays at https://post4planet.pages.dev/.
 
-Status on 28 December 2026: implemented and tested in CI (https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52158588900). **Not yet deployed**: the live site serves the earlier package until the owner re-uploads `cloud/pages/out`. No cloud workspace is connected yet; the public app is a fictional demo that runs in the visitor's browser.
+Status on 28 December 2026 (v0.3 preview on `dev/0.3`): the Supabase project `cytqdtddprnxsmxdpejw` has the schema applied (checked with the publishable key: anonymous table reads are refused with `42501`; email confirmation is on). **The live site still serves the earlier package** until the owner re-uploads `cloud/pages/out`. A first visit to `/app/` opens the fictional demo in the visitor's browser; real workspaces sign in at `/app/?signin`.
 
 ## How it works
 
@@ -19,15 +19,22 @@ Status on 28 December 2026: implemented and tested in CI (https://github.com/sun
 
 Access model: every membership has a jurisdiction (whole network, circle, region, division or office); rows are visible and writable only inside it (app.in_scope), with units above shown by name only (app.is_ancestor); budgets must cover the plan's jurisdiction. Tables are `revoke all` then narrow grants; insert guards overwrite server-controlled fields (author, status, timestamps); evidence lives in a private bucket at `<org>/<evidence id>/<file>`; anonymous sign-ins are refused everywhere.
 
+## Public access
+
+- **Demo first.** `/app/` opens the fictional demo straight away: no account, nothing sent to a server, data kept in the visitor's browser (IndexedDB) and never mixed with a real workspace. A "Sign in to a real workspace" link sits in the demo header.
+- **Sign-in screen** at `/app/?signin` (also `?start`, and invitation links `?invite=`). These clear the remembered demo choice. Authentication, RLS, organisation isolation and roles are unchanged.
+- **Email limits, stated plainly.** Email confirmation stays on. Supabase's built-in mailer delivers only to the project team's own addresses and only a few messages an hour, so self sign-up confirmation emails will usually not arrive. Until the owner connects a mail service (Authentication → SMTP, any provider's free tier), the administrator creates accounts in the dashboard (Authentication → Users → Add user, "Auto confirm") and sends the invitation link. The sign-in screen and the website say this.
+- **Install and download.** The app header has "Install app" (the browser's own install prompt where offered, otherwise the website's per-browser instructions) and "Android app". The website's *Get the app* section has Launch Web App, Install Web App (Chrome, Edge, Android, Samsung Internet, iPhone/iPad, Safari on Mac, Firefox) and Download Android App. The download button reads GitHub Releases in the visitor's browser and links only to an APK in a published, non-draft, non-prerelease release; until one exists it says "Android App: not released yet".
+
 ## Owner setup (once per project; nothing here needs payment)
 
-1. **Database.** In `cloud`: `npm ci && npm run bundle`. Open the Supabase dashboard for project `cytqdtddprnxsmxdpejw` → SQL Editor, paste `cloud/supabase/.out/apply-all.sql`, run it once on the empty project. (It creates tables, policies, functions and the private `evidence` bucket.)
-2. **Auth.** Authentication → Providers: keep Email enabled. Decide on "Confirm email" (on is safer). The built-in mailer sends about 2 emails per hour; for real invitations configure your own SMTP under Authentication → SMTP. Add `https://post4planet.pages.dev/app/` to Authentication → URL Configuration → Redirect URLs.
+1. **Database** (done on 28 December 2026 for this project). In `cloud`: `npm ci && npm run bundle`. Open the Supabase dashboard for project `cytqdtddprnxsmxdpejw` → SQL Editor, paste `cloud/supabase/.out/apply-all.sql`, run it once on the empty project. (It creates tables, policies, functions and the private `evidence` bucket.)
+2. **Auth.** Authentication → Providers: keep Email enabled and "Confirm email" on (it is on). The built-in mailer only delivers to the project team's addresses, a few per hour; for real sign-ups configure your own SMTP under Authentication → SMTP, or create accounts yourself (Users → Add user, auto confirm). Add `https://post4planet.pages.dev/app/` to Authentication → URL Configuration → Redirect URLs.
 3. **App keys (local only).** Copy `cloud/app/.env.example` to `cloud/app/.env.local` (ignored by Git) and fill `VITE_SUPABASE_PUBLISHABLE_KEY`. Never put a service-role/secret key or database password there or in chat.
 4. **Build and upload.** In `cloud/app`: `npm ci && npm run build && node ../pages/build.mjs`. In Cloudflare → Workers & Pages → `post4planet` → Create deployment → upload the folder `cloud/pages/out`. The build adds your Supabase URL to the app's CSP automatically.
-5. **First administrator.** Open `https://post4planet.pages.dev/app/?start`, create an account, then "Start a new organisation". Invite others from Workspace; the invitation link is shown once.
+5. **First administrator.** Open `https://post4planet.pages.dev/app/?signin`, create an account, then "Start a new organisation". Invite others from Workspace; the invitation link is shown once.
 
-Without step 3 the uploaded app is demo-only and says so on its start screen.
+Without step 3 the uploaded app is demo-only and its sign-in screen says so.
 
 ## Field app (Flutter, cloud edition)
 
@@ -40,7 +47,11 @@ Without step 3 the uploaded app is demo-only and says so on its start screen.
 - **OCR** — Google ML Kit text recognition (Latin model, on the phone; free, no network call for recognition). Suggestions use the same patterns as the web app, are copied into the form only when the person taps "Copy into the form", require a "I checked…" tick, and are stored in `evidence.ocr` as unconfirmed. Confirmation and independent verification stay in the web app.
 - **Roles** — tabs follow a mirror of `app.role_capabilities` for convenience only; the database decides every write.
 - **Build with a workspace preset** (both values are public): `flutter build apk --dart-define=SUPABASE_URL=https://<ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_…`. Without them the person types both on the sign-in screen.
-- **Not verified**: no physical phone and no emulator run of the cloud edition yet (camera, QR scanning, ML Kit and real Supabase sign-in are untested on a device). The debug APK builds; no signed release exists. There is no on-phone demo workspace; the fictional demo is the web app.
+- **On-phone demo.** The sign-in screen offers "Try the fictional demo": Ramesh (postmaster), Farah (fleet manager) and Lata (verifier). It runs the same in-memory workspace the widget tests use (`lib/cloud/demo_workspace.dart`), on the phone only, with no network calls; the demo session is kept in memory and never mixed with a real sign-in. Camera, gallery, OCR and the offline queue work as in a real workspace.
+- **Camera and gallery refusals** are explained ("Allow it in Settings › Apps › Post4Planet › Permissions, or choose a photo from the Gallery") instead of failing silently.
+- **Release APKs.** `node tool/build_apks.mjs` builds `flutter build apk --release --split-per-abi` with the public URL and publishable key from `cloud/app/.env.local` (or `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY`), shrinks code, and writes `SHA256SUMS.txt`. Measured on 28 December 2026: arm64-v8a 36.3 MiB, armeabi-v7a 28.2 MiB, x86_64 38.8 MiB (the earlier universal debug APK was about 278 MB). A release build needs the owner's signing key (`android/key.properties` or `ANDROID_KEYSTORE_*` variables, never in Git) and stops with an explanation without one; `ALLOW_DEBUG_SIGNING=1` exists only for local testing. Publishing: see `mobile/RELEASING.md` and `.github/workflows/android-release.yml` (tag `android-v*`; the workflow refuses debug-signed APKs).
+- **Emulator check (performed 28 December 2026, Pixel 9 Pro image, API 35, x86_64 release build with the live preset, debug-signed locally):** a live sign-in with an unknown address was refused with a plain message. As Ramesh in the on-phone demo: recorded a disruption with a camera photo while offline (Sync showed "Waiting"), and both items were sent automatically on reconnecting. ML Kit OCR on a fictional fuel receipt pushed to the gallery read litres 4.2, odometer 18215 km and date 2026-12-24 correctly (the amount was not suggested); the copied values were ticked, saved and sent. The QR scanner opens with a live camera preview (no real code was decoded). Two defects found there were fixed and re-checked: a refused camera permission failed silently, and the demo could not open while offline.
+- **Not verified**: a physical phone, a real account signing in to the live project, decoding a real QR tag, and a signed release (none exists).
 
 ## How this differs from the sister product
 
@@ -64,7 +75,7 @@ The two products share infrastructure (Supabase client pattern, scoped offline q
 |---|---|---|
 | Supabase Free | 2 active projects; 500 MB database; 1 GB file storage; 50 MB per upload (app limit 5 MB); 5 GB egress; 50,000 monthly active users | Over quota: requests are restricted; nothing is billed without upgrading |
 | Supabase Free | **Paused after 1 week without activity** | The demo is unaffected (browser only). A paused cloud workspace is restored from the dashboard; data is kept |
-| Supabase Auth | Built-in email about 2 per hour | Use your own SMTP for more |
+| Supabase Auth | Built-in email: project team addresses only, a few per hour | Use your own SMTP, or create accounts in the dashboard |
 | Cloudflare Pages Free | 500 deployments/month; 20,000 files; 25 MiB per file; `_headers` 100 rules; `_redirects` 2,000 static + 100 dynamic | The package is about 50 files, 16 MiB, largest file 3.7 MiB |
 
 The app also limits itself: per-workspace evidence quota, 5 MB files (photos are reduced in the browser), and hourly rate limits on reports and uploads in the database.
@@ -75,7 +86,7 @@ The app also limits itself: per-workspace evidence quota, 5 MB files (photos are
 - No background jobs: overdue escalation and retention purges from the Django edition are not in the cloud edition.
 - Optimality is not re-proved by the server; the Django/OR-Tools edition remains the reference solver.
 - Seeded demo evidence records have no files; the demo cannot share data between browsers (export/import a JSON file instead).
-- Not tested on a physical phone or camera; browser journeys run in Chromium emulation only; Flutter journeys run as widget tests against a stand-in server.
+- Not tested on a physical phone; browser journeys run in Chromium emulation; the Flutter app was checked on an Android emulator (see above) plus widget tests against the in-memory stand-in.
 - The BRSR-adapted indicators (Post4Planet) are not the official BRSR format and are not assured.
 
 ## Tests
@@ -85,5 +96,5 @@ The app also limits itself: per-workspace evidence quota, 5 MB files (photos are
 | Database: RLS, cross-organisation and cross-jurisdiction negatives, workflows | 21 | `cloud/supabase/tests` — PGlite locally; PGlite **and PostgreSQL 17** in CI |
 | Mutation checks (weakened policies/guards must fail the suite) | 10 | `npm run test:mutations` |
 | App unit tests | 33 | `cloud/app` vitest |
-| Flutter field app (unit, sync against an in-memory Supabase stand-in, widget journeys) | 38 | `mobile/test` (includes the 10 existing queue tests) |
-| Browser journeys (axe, overflow, real in-browser OCR, offline, deep links) at phone, tablet, desktop | 33 | `cloud/app/e2e`, against the packaged folder via `cloud/pages/serve.mjs` |
+| Flutter field app (unit, sync against an in-memory Supabase stand-in, widget journeys) | 40 | `mobile/test` (includes the 10 existing queue tests) |
+| Browser journeys (axe, overflow, real in-browser OCR, offline, deep links, demo-first entry, website download states) at phone, tablet, desktop | 39 | `cloud/app/e2e`, against the packaged folder via `cloud/pages/serve.mjs` |

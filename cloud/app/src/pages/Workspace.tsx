@@ -55,7 +55,7 @@ function Demo({ backend }: { backend: LocalBackend }) {
           <input ref={file} type="file" accept="application/json" className="hidden" aria-label="Import a demo export" onChange={(e) => { const f = e.target.files?.[0]; if (f) run(async () => backend.importJson(await f.text()), 'Imported.'); e.target.value = ''; }} />
           <button className="btn btn-danger" disabled={busy} onClick={() => { if (confirm('Reset the demo network? Your changes in this browser will be lost.')) run(() => backend.reset(), 'Demo network reset.'); }}><RotateCcw className="size-4" aria-hidden />Reset demo</button>
         </div>
-        <a className="btn btn-ghost btn-sm mt-3" href={`${import.meta.env.BASE_URL}?start`}>Back to the start screen</a>
+        <a className="btn btn-ghost btn-sm mt-3" href={`${import.meta.env.BASE_URL}?signin`}>Sign in to a real workspace</a>
       </Section>
     </div>
   );

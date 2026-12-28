@@ -1,0 +1,75 @@
+# Signed Android release, published to GitHub Releases (a permanent download, unlike CI artifacts).
+# Runs only when the owner pushes a tag such as android-v0.3.0. It stops if the signing secrets are
+# missing, so an unsigned or debug-signed APK is never published.
+#
+# Repository secrets (Settings > Secrets and variables > Actions > Secrets):
+#   ANDROID_KEYSTORE_BASE64   base64 of the upload keystore (.jks)
+#   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# Repository variables (public values; Variables tab):
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (publishable key only, never a secret key)
+name: android-release
+
+on:
+  push:
+    tags: ["android-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KS KSP KA KP; do
+            if [ -z "${!v}" ]; then echo "::error::Signing secret missing ($v). No release was made."; exit 1; fi
+          done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.5"
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build signed APKs (one per CPU architecture)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KS" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          node tool/build_apks.mjs
+          rm -f "$ANDROID_KEYSTORE_PATH"
+      - name: Verify the signature is not the debug key
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            "$APKSIGNER" verify --print-certs "$f" | tee /tmp/cert.txt
+            if grep -q "CN=Android Debug" /tmp/cert.txt; then echo "::error::$f is debug-signed"; exit 1; fi
+          done
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/app/outputs/flutter-apk
+          gh release create "$GITHUB_REF_NAME" app-*-release.apk SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --title "Android app ${GITHUB_REF_NAME#android-}" \
+            --notes "Signed Android APKs built from ${GITHUB_SHA::7} by this workflow. Pick arm64-v8a for most phones made since 2017; armeabi-v7a for older 32-bit phones; x86_64 for emulators. Verify with SHA256SUMS.txt. Fictional demo included; a real workspace needs an account from its administrator. Research software, not an official or endorsed app."

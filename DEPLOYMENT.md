@@ -171,6 +171,9 @@ flutter build apk --debug       # output: mobile/build/app/outputs/flutter-apk/a
 - **Release builds** (`flutter build apk --release` / `appbundle`) need a signing key referenced from `android/key.properties`. That file and the keystore must stay outside Git; both are in `.gitignore`. Release builds must point at an HTTPS server.
 - **Device testing.** Not performed; see TEST_REPORT.md.
 
+
+Android releases (cloud edition): `node mobile/tool/build_apks.mjs` builds signed, split-per-ABI release APKs once the owner's signing key is configured outside Git; publishing goes through a GitHub Release from an `android-v*` tag. See [mobile/RELEASING.md](mobile/RELEASING.md). The project website's download button links only to APKs in a published release.
+
 ## PWA
 
 Open the deployed site in Chrome or Edge on Android and choose *Install app*.

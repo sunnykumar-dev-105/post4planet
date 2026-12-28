@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field app — Post4Planet</title>
-<meta name="description" content="Status of the Post4Planet Field Android app: emulator-tested development build, no public download yet.">
+<meta name="description" content="Postal Field for Android: on-phone fictional demo, weekly service reports, disruptions with photos and fuel fills read from receipts on the phone. Emulator-tested; no signed release yet.">
 <meta name="theme-color" content="#0d1b2a">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
@@ -34,25 +34,34 @@
     <div class="rail"><span class="n">/mobile</span>Field app</div>
     <div>
       <h1>Post4Planet Field for Android</h1>
-      <p class="intro">A Flutter app for staff at head, sub and branch offices: report outages and service problems, capture meter readings and documents, and keep working without a connection. Each item is queued on the device for the signed-in user and office, and is sent exactly once.</p>
+      <p class="intro">A Flutter app for postmasters and fleet staff. It covers the offices in your jurisdiction: weekly service reports, disruptions with photos, and fuel fills with the receipt read on the phone and confirmed by you. It works without a signal and sends each item once. A fictional demo network is built in: no account needed.</p>
       <div class="handsets">
-        <figure><img src="/assets/screens/android-offline-offices.webp" alt="Field app offline with the assigned offices restored from cache" loading="lazy" width="420" height="937"><figcaption><b>Offline start</b>Signed in; assigned offices restored from the device.<span class="ver">v0.2.0 · Android emulator (API 35)</span></figcaption></figure>
-        <figure><img src="/assets/screens/android-saved-offline.webp" alt="Outage report saved offline" loading="lazy" width="420" height="937"><figcaption><b>Saved offline</b>The outage report waits in the queue.<span class="ver">v0.2.0 · Android emulator</span></figcaption></figure>
-        <figure><img src="/assets/screens/android-synced.webp" alt="Report synced after reconnecting" loading="lazy" width="420" height="937"><figcaption><b>Synced</b>After reconnecting, one server record.<span class="ver">v0.2.0 · Android emulator</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-offices.webp" alt="Android app: offices in the postmaster's jurisdiction in the fictional demo" loading="lazy" width="420" height="937"><figcaption><b>Demo, no account</b>The on-phone demo; offices in this postmaster's jurisdiction.<span class="ver">v0.3.0 release build · Android emulator (API 35) · 28 Dec 2026</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-offline.webp" alt="App offline with a disruption and its photo waiting on the phone" loading="lazy" width="420" height="937"><figcaption><b>Saved offline</b>No signal: the disruption and its photo wait on the phone.<span class="ver">v0.3.0 release build · Android emulator (API 35) · 28 Dec 2026</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-synced.webp" alt="Sync after reconnecting: both items sent" loading="lazy" width="420" height="937"><figcaption><b>Synced</b>After reconnecting, both sent once, automatically.<span class="ver">v0.3.0 release build · Android emulator (API 35) · 28 Dec 2026</span></figcaption></figure>
+        <figure><img src="/assets/screens/android-ocr.webp" alt="Fuel receipt read on the phone: litres, odometer and date suggested" loading="lazy" width="420" height="937"><figcaption><b>Receipt read on the phone</b>ML Kit on the device; copied only on request, then confirmed.<span class="ver">v0.3.0 release build · Android emulator (API 35) · 28 Dec 2026</span></figcaption></figure>
       </div>
       <h2 style="margin-top:26px">Testing status</h2>
       <div class="cols">
         <div class="panel rebuild"><h3>Tested</h3><ul class="list">
-          <li>10 automated Flutter tests (queue isolation, retry safety, evidence dependencies); static analysis clean.</li>
-          <li>End to end on an Android emulator: offline start, report, reconnect, single sync.</li>
+          <li>40 automated Flutter tests, including the on-phone demo, offline queue, retry safety, photo-before-record ordering and the refused-camera message; static analysis clean.</li>
+          <li>Release build (v0.3.0, x86_64) on an Android emulator (API 35), 28 Dec 2026: demo opened with no account and no signal; a report with a camera photo saved offline, then sent once on its own after reconnecting; camera permission refused and explained; QR scanner opened with a live preview.</li>
+          <li>Receipt reading on the device (ML Kit): from a fictional fuel receipt it suggested 4.2 litres, odometer 18215 km and the date, all correct; it did not suggest the amount. Values were copied only on request and saved after the confirmation tick.</li>
+          <li>Sign-in against the real Supabase project from the emulator: a made-up account was refused with a clear message. No real account was signed in.</li>
         </ul></div>
         <div class="panel risk"><h3>Not tested yet</h3><ul class="list">
-          <li>Camera, QR and document scanning on a physical phone.</li>
-          <li>A signed release build. No APK is offered until one is built, signed and tested.</li>
+          <li>Any physical phone: real camera, QR codes and receipts or meters in daylight.</li>
+          <li>Decoding a real QR code (the emulator camera cannot show one).</li>
+          <li>Signing in with a real account and syncing to the real workspace.</li>
+          <li>A signed release. Until the owner's signing key is set up, nothing is offered for download.</li>
         </ul></div>
       </div>
-      <h2 style="margin-top:34px">Try it today</h2>
-      <p class="intro">Build the development version from source: <code>cd mobile &amp;&amp; flutter run</code> (<a href="https://github.com/sunnykumar-dev-105/post4planet/tree/main/mobile">mobile folder</a>). Instructions for installing the web app will be added here once the <a href="/app/">live application</a> is hosted.</p>
+      <h2 style="margin-top:34px">Get it</h2>
+      <div id="get-the-app" data-github-repo="sunnykumar-dev-105/post4planet" style="margin-top:22px">
+        <p><a class="btn copper" href="#get-the-app" data-android-download>Download Android App</a></p>
+        <div id="android-status" role="status"><p>There is no signed Android release yet, so there is nothing to download. Publishing needs the owner’s signing key.</p></div>
+        <p class="note">Measured sizes of the current build (one file per phone type): about 36 MiB for most phones (arm64-v8a), 28 MiB for older 32-bit phones and 39 MiB for emulators. Not on Google Play, so Android asks you to allow installs from your browser. No iPhone app: on an iPhone, <a href="/#install">install the web app</a>.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -64,5 +73,6 @@
     <span><a href="https://github.com/sunnykumar-dev-105/post4planet">GitHub</a> · <a href="/app/">App</a> · <a href="/mobile/">Field app</a> · <a href="https://iitf-campus.pages.dev/">Sister project: IITF Campus</a></span>
   </div>
 </footer>
+<script src="/assets/get-app.js" defer></script>
 </body>
 </html>

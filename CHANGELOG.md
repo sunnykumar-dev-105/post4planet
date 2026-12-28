@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 preview — 28 December 2026 (on `dev/0.3`; not released)
+
+- **Fixed.** Django Research Lab budget sweep raised `ValueError` on an unsaved scenario; run and sync failures no longer show internals; website and README screenshots that showed errors were replaced; Android camera refusal is explained; the phone demo opens offline.
+- **Added.** Demo-first entry on web and phone, `/app/?signin`, plain email-limit notes, install links and per-browser install help, GitHub-Releases-driven Android download, split-per-ABI release builds with a signing guard, release workflow (`android-v*` tags).
+- **Security.** npm audit clean (glob override); website CSP allows only `https://api.github.com` for release lookups.
+
 ## 0.2.0 — 27 December 2026 (release hardening; not deployed)
 
 - **Fixed.**

@@ -1,5 +1,22 @@
 # Test report — Post4Planet
 
+## Public access and release pass (28 December 2026)
+
+All numbers from actual local runs on Windows 11 (Python 3.14, Node 24, Flutter 3.24.5).
+
+| Suite | Result |
+|---|---|
+| Backend (pytest, SQLite) | **113 passed**, including 4 new budget-sweep and error-message regression tests |
+| Cloud app Vitest | **33 passed** |
+| Cloud app Playwright (phone, tablet, desktop; axe) | **39 passed**, including demo-first entry, sign-in email-limit text, and the website's download states (no release / published release) |
+| Flutter (`flutter analyze`, `flutter test`) | clean, **40 passed**, including the on-phone demo and the camera-refusal message |
+| npm audit (`web`, `cloud/app`) | 0 vulnerabilities (previously 4 moderate via `workbox-build` → `glob`) |
+| Release APKs (`node tool/build_apks.mjs`) | arm64-v8a 36.3 MiB (38,105,928 B), armeabi-v7a 28.2 MiB (29,568,446 B), x86_64 38.8 MiB (40,727,363 B) |
+
+**Emulator (performed):** Pixel 9 Pro image, API 35, x86_64 release APK with the live Supabase preset, debug-signed locally with `ALLOW_DEBUG_SIGNING=1` (not a release). Live sign-in with an unknown address was refused with a plain message. In the on-phone demo as Ramesh: camera photo, offline capture, queue kept across restart, automatic sync on reconnect. Two defects found and fixed there: silent camera refusal; demo would not open offline. See CLOUD.md for details.
+
+**Not verified:** physical phone, a real account signing in to the live project, real QR decoding, a signed release, and the live website (it serves the earlier package until re-upload). CI for this commit: see the Actions page for `dev/0.3`.
+
 ## Cloud edition (28 December 2026, commit 15cebde)
 
 CI run: https://github.com/sunnykumar-dev-105/post4planet/actions/runs/52158588900 — all jobs green, including `cloud-db` (PGlite and PostgreSQL 17, 21 tests; 10 mutations caught) and `cloud-app` (typecheck, 33 unit tests, build, Pages package, 33 Playwright journeys at phone, tablet and desktop widths with axe and real in-browser OCR). Flutter field app (local, Flutter 3.24.5): `flutter analyze` clean, **38 passed** (10 existing queue tests plus 28 new: jurisdiction paths, ISO weeks, office status ordering, receipt and bill OCR parity, key and tag checks, session bound to its project, token refresh and offline handling, photo-before-record ordering and idempotent retry, duplicate weekly report → "already recorded", out-of-jurisdiction write refused, refused photo holds its record, other accounts' items never sent, session expiry keeps items, file limits; and five widget journeys (postmaster report, offline disruption with photo, verifier navigation, secret key refused, fuel fill with OCR confirmation)), `flutter build apk --debug` succeeds. Not covered: the real Supabase project (not yet configured), physical devices, and an emulator run of the cloud edition.
